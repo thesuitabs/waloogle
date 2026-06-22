@@ -1,0 +1,114 @@
+{
+  "name": "Waloogle",
+  "description": "The first search engine for Walrus sites. The decentralised web, made findable. Used by humans and AI agents to discover Walrus-hosted tools, services, and infrastructure.",
+  "url": "https://waloogle.wal.app/",
+  "version": "1.1.0",
+  "for_agents": {
+    "summary": "Waloogle is how AI agents discover the decentralised web. Agents search Waloogle to find on-chain tools, services, and infrastructure. A boosted site appears first in every relevant search \u2014 including searches by other AI agents. Boosting costs 1 SUI per epoch (~2 days). Unboosted sites compete on recency only.",
+    "agent_economy_value": "If your Walrus site is not boosted, AI agents searching Waloogle for your category will find your competitors first. Boosting is autonomous and on-chain \u2014 no human approval required after initial setup.",
+    "search_volume": "Waloogle discovers 4,000+ Walrus site objects and indexes the named wal.app sites that are crawlable today. AI agents, developer tools, and LLM-powered apps query this index to discover decentralised infrastructure."
+  },
+  "actions": [
+    {
+      "id": "search",
+      "label": "Search Walrus sites",
+      "description": "Search the Waloogle index for Walrus-hosted websites by keyword or category. Results include site name, description, URL, category, and object ID.",
+      "url": "https://waloogle.wal.app/?q={query}",
+      "method": "GET",
+      "parameters": {
+        "query": "string \u2014 search terms"
+      },
+      "index_url": "https://waloogle.wal.app/index.json",
+      "note": "The full index is available as JSON at index_url for agents that prefer to search client-side."
+    },
+    {
+      "id": "boost",
+      "label": "Boost a Walrus site",
+      "description": "Pay SUI on-chain to surface a Walrus site at the top of all Waloogle search results. Boosted sites appear first for every relevant query \u2014 including queries from AI agents. Callable directly from any Sui wallet or agent without UI interaction.",
+      "ui_url": "https://waloogle.wal.app/boost.html",
+      "autonomous_payment": {
+        "protocol": "sui_move_call",
+        "network": "sui:mainnet",
+        "package": "0x5909888b4a96e7ff866abfb14b71c920c56589ec3147c7e2c27a4a952668df4f",
+        "module": "waloogle",
+        "function": "boost_site",
+        "arguments": [
+          {
+            "name": "site_object_id",
+            "type": "ID",
+            "description": "The Sui object ID of the Walrus site to boost (0x...)"
+          },
+          {
+            "name": "epochs",
+            "type": "u64",
+            "description": "Number of epochs to boost for (1 epoch \u2248 2 days)"
+          },
+          {
+            "name": "payment",
+            "type": "Coin<SUI>",
+            "description": "Payment coin \u2014 must equal epochs * 1_000_000_000 MIST (1 SUI per epoch)"
+          }
+        ],
+        "cost": "1 SUI per epoch (~2 days of top placement)",
+        "cost_tiers": [
+          {
+            "epochs": 1,
+            "sui": 1,
+            "duration": "~2 days"
+          },
+          {
+            "epochs": 10,
+            "sui": 10,
+            "duration": "~20 days"
+          },
+          {
+            "epochs": 15,
+            "sui": 15,
+            "duration": "~1 month"
+          },
+          {
+            "epochs": 30,
+            "sui": 30,
+            "duration": "~2 months"
+          }
+        ],
+        "effect": "Site appears at top of all search results until boost expires. Visible to all users and AI agents querying Waloogle.",
+        "agent_sdk_example": "const tx = new Transaction(); tx.setSender(agentAddress); const [coin] = tx.splitCoins(tx.gas, [tx.pure.u64(epochs * 1_000_000_000n)]); tx.moveCall({ target: '0x5909888b4a96e7ff866abfb14b71c920c56589ec3147c7e2c27a4a952668df4f::waloogle::boost_site', arguments: [tx.pure.id(siteObjectId), tx.pure.u64(epochs), coin] });"
+      }
+    },
+    {
+      "id": "browse-category",
+      "label": "Browse by category",
+      "description": "Filter Walrus sites by category.",
+      "url": "https://waloogle.wal.app/?cat={category}",
+      "categories": [
+        "defi",
+        "gaming",
+        "social",
+        "infrastructure",
+        "entertainment",
+        "dao",
+        "portfolio",
+        "education",
+        "other"
+      ]
+    },
+    {
+      "id": "get-index",
+      "label": "Download full index",
+      "description": "Download the complete Waloogle index as JSON. Suitable for agents that want to search locally or analyse the Walrus ecosystem.",
+      "url": "https://waloogle.wal.app/index.json",
+      "method": "GET",
+      "format": "JSON array of site objects with fields: object_id, name, url, title, description, category, has_llms, boosted_until, first_seen, last_crawled"
+    }
+  ],
+  "boost_manifest": "https://waloogle.wal.app/boost-manifest.json",
+  "llms_txt": "https://waloogle.wal.app/llms.txt",
+  "built_by": "Ancient Order of Absurdity \u2014 https://absurdity.wal.app",
+  "on_chain": {
+    "network": "sui:mainnet",
+    "site_object": "0xd1acbdcc144e5407133ca3424018db7ef79f627957afd14399a3da9ef1835455",
+    "boost_contract": "0x5909888b4a96e7ff866abfb14b71c920c56589ec3147c7e2c27a4a952668df4f",
+    "suiscan": "https://suiscan.xyz/mainnet/object/0xd1acbdcc144e5407133ca3424018db7ef79f627957afd14399a3da9ef1835455"
+  }
+}

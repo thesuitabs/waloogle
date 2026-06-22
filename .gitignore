@@ -1,0 +1,39 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Secrets & env — never commit
+.env
+.env.*
+.dev.vars
+*.secret
+
+# Cloudflare / Wrangler
+.wrangler/
+.cache/
+
+# Crawler deploy snapshots & generated output
+# (these are other sites' built assets + live index data — not source code)
+crawler/deploy/
+crawler/output/
+crawler/last-good/
+
+# Build artifacts
+dist/
+build/
+*.tsbuildinfo
+
+# Contracts build artifacts (generated, not source)
+contracts/build/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo

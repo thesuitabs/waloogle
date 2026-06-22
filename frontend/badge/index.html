@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Waloogle Badges — Show you're on the decentralised web</title>
+<meta name="description" content="Embed a Waloogle badge in your GitHub README, Walrus site, or anywhere. Shows your site is indexed on the first search engine for the decentralised web.">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#03111e;--surface:#071828;--surface2:#0c2235;--border:rgba(140,236,238,.13);--teal:#11b8bf;--aqua:#8cecee;--gold:#ffd239;--text:#e8f4f8;--muted:#6a8a9a}
+body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding:40px 24px}
+.header{display:flex;align-items:center;gap:10px;margin-bottom:40px}
+.header img{width:32px;height:32px;border-radius:8px}
+.header a{color:var(--text);text-decoration:none;font-weight:900;font-size:18px}
+h1{font-size:clamp(28px,5vw,48px);font-weight:900;margin-bottom:12px}
+h1 span{color:var(--teal)}
+.sub{color:var(--muted);font-size:16px;margin-bottom:48px;max-width:560px;line-height:1.6}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:28px;margin-bottom:20px;max-width:720px}
+.card h2{font-size:16px;font-weight:700;margin-bottom:8px;color:var(--aqua)}
+.preview{background:var(--surface2);border-radius:8px;padding:16px;margin:12px 0;display:flex;align-items:center;gap:12px}
+.code{background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:12px 16px;font-family:monospace;font-size:13px;color:var(--aqua);word-break:break-all;margin-top:10px}
+.lookup{display:flex;gap:10px;margin:16px 0}
+.lookup input{flex:1;padding:10px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:14px;outline:none}
+.lookup input:focus{border-color:var(--teal)}
+.lookup button{padding:10px 20px;background:var(--teal);border:none;border-radius:8px;color:#03111e;font-weight:700;cursor:pointer;font-size:14px}
+.result{margin-top:16px;display:none}
+footer{margin-top:60px;font-size:12px;color:var(--muted);text-align:center}
+footer a{color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="header">
+  <a href="/"><img src="/waloogle_walrus_logo_refined.png" alt="Waloogle"></a>
+  <a href="/">Waloogle</a>
+</div>
+<h1>Show you're on <span>the decentralised web</span></h1>
+<p class="sub">Add a Waloogle badge to your GitHub README, Walrus site, or anywhere you want to show your site is indexed and discoverable. Free. No signup. Permanent on-chain.</p>
+
+<div class="card">
+  <h2>Find your badge</h2>
+  <p style="color:var(--muted);font-size:14px;margin-bottom:8px">Enter your SuiNS name (e.g. <code style="color:var(--teal)">sealedmail</code> from sealedmail.wal.app)</p>
+  <div class="lookup">
+    <input type="text" id="name-input" placeholder="yourname" oninput="lookupBadge()">
+    <button onclick="lookupBadge()">Get badge</button>
+  </div>
+  <div class="result" id="result">
+    <div class="preview">
+      <img id="badge-preview" src="" alt="Your Waloogle badge" style="height:22px">
+      <span style="color:var(--muted);font-size:13px" id="badge-status"></span>
+    </div>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:6px">Markdown (GitHub README):</p>
+    <div class="code" id="md-code"></div>
+    <p style="font-size:13px;color:var(--muted);margin:12px 0 6px">HTML:</p>
+    <div class="code" id="html-code"></div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Generic badge</h2>
+  <div class="preview">
+    <img src="/badge/generic.svg" alt="Indexed on Waloogle" style="height:22px">
+    <span style="color:var(--muted);font-size:13px">For any Walrus site</span>
+  </div>
+  <p style="font-size:13px;color:var(--muted);margin:10px 0 6px">Markdown:</p>
+  <div class="code">[![Indexed on Waloogle](https://waloogle.wal.app/badge/generic.svg)](https://waloogle.wal.app)</div>
+  <p style="font-size:13px;color:var(--muted);margin:10px 0 6px">HTML:</p>
+  <div class="code">&lt;a href="https://waloogle.wal.app"&gt;&lt;img src="https://waloogle.wal.app/badge/generic.svg" alt="Indexed on Waloogle" height="22"&gt;&lt;/a&gt;</div>
+</div>
+
+<footer><p>Waloogle — <a href="https://absurdity.wal.app">Built by the Ancient Order of Absurdity</a></p></footer>
+
+<script>
+function lookupBadge() {
+  const name = document.getElementById('name-input').value.trim().toLowerCase().replace(/[^a-z0-9-]/g,'');
+  if (!name) return;
+  const url = `/badge/${name}.svg`;
+  const preview = document.getElementById('badge-preview');
+  preview.src = url;
+  preview.onerror = () => {
+    document.getElementById('badge-status').textContent = '⚠️ Not found in index — get your site indexed at waloogle.wal.app/about.html';
+  };
+  preview.onload = () => {
+    document.getElementById('badge-status').textContent = '✓ Badge found';
+  };
+  document.getElementById('result').style.display = 'block';
+  document.getElementById('md-code').textContent = `[![Indexed on Waloogle](https://waloogle.wal.app/badge/${name}.svg)](https://waloogle.wal.app/?q=${name})`;
+  document.getElementById('html-code').textContent = `<a href="https://waloogle.wal.app/?q=${name}"><img src="https://waloogle.wal.app/badge/${name}.svg" alt="Indexed on Waloogle" height="22"></a>`;
+}
+</script>
+</body>
+</html>

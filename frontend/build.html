@@ -1,0 +1,2799 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Waloogle Builder — your page on Walrus in 5 minutes</title>
+<meta name="description" content="Publish your own on-chain page to the Walrus decentralised web. Owned by your wallet, live at your .sui name, born indexed in Waloogle.">
+<style>
+:root {
+  --bg:#04111f; --surface:#071a2a; --surface2:#0d2a40;
+  --border:rgba(140,236,238,.16); --teal:#11b8bf; --aqua:#8cecee;
+  --gold:#ffd239; --coral:#ff6d61; --text:#e8f4f8; --muted:#8dafbd;
+  --radius:8px; --green:#18a87b;
+}
+* { margin:0; padding:0; box-sizing:border-box; min-width:0; }
+html { overflow-x:hidden; }
+body {
+  font-family:Inter,ui-sans-serif,system-ui,sans-serif;
+  background:
+    linear-gradient(90deg, rgba(140,236,238,.035) 1px, transparent 1px),
+    linear-gradient(rgba(140,236,238,.025) 1px, transparent 1px),
+    linear-gradient(180deg, #03101c 0%, var(--bg) 48%, #020912 100%);
+  background-size:56px 56px, 56px 56px, auto;
+  color:var(--text);
+  min-height:100vh;
+  line-height:1.7;
+  overflow-x:hidden;
+  -webkit-text-size-adjust:100%;
+}
+body::before {
+  content:"";
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  background:radial-gradient(circle at 50% 0%, rgba(17,184,191,.13), transparent 42%);
+  mask-image:linear-gradient(to bottom, rgba(0,0,0,.78), transparent 78%);
+}
+@media (prefers-reduced-motion:no-preference) {
+  body {
+    animation:gridDrift 18s linear infinite;
+  }
+}
+img, svg, video, canvas { max-width:100%; height:auto; }
+a { color:var(--aqua); } a:hover { color:var(--gold); }
+.header {
+  position:sticky;
+  top:0;
+  z-index:20;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:18px;
+  padding:14px 28px;
+  border-bottom:1px solid var(--border);
+  background:rgba(4,17,31,.78);
+  backdrop-filter:blur(18px);
+}
+.logo { font-size:20px; font-weight:800; color:var(--text); text-decoration:none; display:flex; align-items:center; gap:8px; }
+.logo-dot { width:10px; height:10px; background:linear-gradient(135deg,var(--teal),var(--gold)); border-radius:50%; }
+.header-nav { display:flex; align-items:center; gap:18px; }
+.header-nav a { color:var(--muted); font-size:13px; font-weight:700; text-decoration:none; }
+.header-nav a:hover { color:var(--aqua); }
+.header-cta {
+  border:1px solid rgba(255,210,57,.35);
+  border-radius:999px;
+  color:var(--gold) !important;
+  padding:7px 12px;
+  background:rgba(255,210,57,.08);
+}
+.main { position:relative; z-index:1; max-width:1220px; margin:0 auto; padding:46px 24px 80px; }
+h1 { font-size:34px; font-weight:900; margin-bottom:6px; }
+.sub { color:var(--muted); font-size:15px; margin-bottom:32px; max-width:680px; }
+.cols { display:grid; grid-template-columns:1fr 1fr; gap:28px; align-items:start; }
+@media (max-width:920px){ .cols { grid-template-columns:1fr; } .preview-col { position:static !important; } }
+.card {
+  background:linear-gradient(180deg, rgba(255,255,255,.025), rgba(255,255,255,.006)), var(--surface);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:24px;
+  margin-bottom:16px;
+  box-shadow:0 18px 50px rgba(0,0,0,.18);
+}
+.step-num { display:inline-flex; align-items:center; justify-content:center; width:26px; height:26px; background:var(--teal); color:var(--bg); border-radius:50%; font-size:12px; font-weight:900; margin-right:8px; }
+h2 { font-size:17px; font-weight:700; margin-bottom:12px; display:flex; align-items:center; }
+p { color:var(--muted); font-size:14px; margin-bottom:10px; }
+label { display:block; font-size:13px; font-weight:600; color:var(--text); margin-bottom:6px; margin-top:14px; }
+input[type=text], input[type=url], textarea, select {
+  width:100%; padding:10px 13px; background:var(--surface2);
+  border:1px solid var(--border); border-radius:8px; color:var(--text);
+  font-size:14px; outline:none; transition:border-color .2s; font-family:inherit;
+}
+input:focus, textarea:focus, select:focus { border-color:var(--teal); }
+input::placeholder, textarea::placeholder { color:var(--muted); }
+textarea { resize:vertical; min-height:64px; }
+.row { display:flex; gap:10px; } .row > * { flex:1; }
+.link-row { display:flex; gap:8px; margin-top:8px; }
+.link-row input:first-child { flex:0 0 34%; }
+.link-row button { flex:0 0 34px; background:none; border:1px solid var(--border); color:var(--coral); border-radius:8px; cursor:pointer; font-size:15px; }
+.add-link { margin-top:10px; background:none; border:1px dashed var(--border); color:var(--aqua); border-radius:8px; padding:8px 14px; cursor:pointer; font-size:13px; }
+.swatches { display:flex; gap:8px; margin-top:4px; align-items:center; flex-wrap:wrap; }
+.swatch { width:30px; height:30px; border-radius:50%; cursor:pointer; border:2px solid transparent; flex:0 0 auto; }
+.swatch.sel { border-color:var(--text); }
+input[type=color] { width:44px; height:30px; padding:0 2px; background:var(--surface2); border:1px solid var(--border); border-radius:8px; cursor:pointer; }
+.name-status { font-size:13px; margin-top:8px; min-height:20px; }
+.name-status.ok { color:var(--green); } .name-status.bad { color:var(--coral); } .name-status.checking { color:var(--muted); }
+.quote-box { background:var(--surface2); border:1px solid var(--border); border-radius:10px; padding:16px 18px; margin-top:16px; font-size:14px; }
+.quote-box .line { display:flex; justify-content:space-between; color:var(--muted); padding:2px 0; }
+.quote-box .total { display:flex; justify-content:space-between; font-weight:800; color:var(--text); border-top:1px solid var(--border); margin-top:8px; padding-top:8px; }
+.btn { width:100%; padding:14px; border:none; border-radius:10px; font-size:15px; font-weight:800; cursor:pointer; margin-top:16px; transition:opacity .15s, transform .15s, box-shadow .15s; }
+.btn:hover:not(:disabled) { transform:translateY(-1px); }
+.btn-primary { background:linear-gradient(135deg,var(--teal),#0d8f95); color:#fff; box-shadow:0 12px 28px rgba(17,184,191,.22); }
+.btn-secondary { background:var(--surface2); color:var(--aqua); border:1px solid var(--border); }
+.btn:disabled { opacity:.4; cursor:not-allowed; }
+.preview-col { position:sticky; top:20px; }
+.preview-frame { width:100%; height:560px; border:1px solid var(--border); border-radius:12px; background:#fff; }
+.preview-bar { display:flex; align-items:center; gap:8px; background:rgba(13,42,64,.86); border:1px solid var(--border); border-bottom:none; border-radius:12px 12px 0 0; padding:8px 14px; font-size:12px; color:var(--muted); font-family:monospace; }
+.preview-bar + .preview-frame { border-radius:0 0 12px 12px; }
+.dot { width:9px; height:9px; border-radius:50%; background:var(--surface); border:1px solid var(--border); }
+.status-log { font-size:13px; color:var(--muted); margin-top:14px; font-family:monospace; white-space:pre-wrap; max-height:160px; overflow-y:auto; }
+.success-card { border-color:rgba(24,168,123,.4); }
+.success-card h2 { color:var(--green); }
+.pill { display:inline-block; background:var(--surface2); border:1px solid var(--border); border-radius:99px; padding:2px 12px; font-size:12px; color:var(--muted); margin:2px 4px 2px 0; }
+.toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:var(--surface2); border:1px solid var(--border); color:var(--text); border-radius:10px; padding:12px 22px; font-size:14px; display:none; z-index:60; max-width:90vw; }
+.toast.show { display:block; }
+.modal-bg { position:fixed; inset:0; background:rgba(0,0,0,.6); display:none; align-items:center; justify-content:center; z-index:50; }
+.modal-bg.show { display:flex; }
+.modal { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:26px; width:min(420px,92vw); }
+.wallet-btn { display:flex; align-items:center; gap:10px; width:100%; background:var(--surface2); border:1px solid var(--border); color:var(--text); border-radius:10px; padding:12px 16px; font-size:14px; font-weight:600; cursor:pointer; margin-top:10px; }
+.wallet-btn:hover { border-color:var(--teal); }
+.muted-sm { font-size:12px; color:var(--muted); }
+/* template picker */
+.tpl-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin-bottom:16px; }
+.tpl-card {
+  background:rgba(7,26,42,.86);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:13px 14px;
+  min-width:0;
+  cursor:pointer;
+  transition:border-color .15s, transform .15s, background .15s, box-shadow .15s;
+  position:relative;
+  overflow:hidden;
+}
+.tpl-card::before {
+  content:"";
+  position:absolute;
+  left:0;
+  top:0;
+  width:100%;
+  height:2px;
+  background:linear-gradient(90deg, transparent, var(--aqua), transparent);
+  transform:translateX(-110%);
+}
+.tpl-card:hover {
+  transform:translateY(-2px);
+  border-color:rgba(140,236,238,.42);
+  box-shadow:0 14px 34px rgba(0,0,0,.18);
+}
+.tpl-card:hover::before { animation:scanAcross .75s ease; }
+.tpl-card.sel { border-color:var(--teal); background:linear-gradient(135deg, rgba(17,184,191,.16), rgba(255,210,57,.05)); }
+.tpl-card h3 { font-size:13px; font-weight:900; margin:0 0 2px; }
+.tpl-card p { font-size:11px; margin:0; line-height:1.4; }
+/* style panel */
+.style-grid { display:grid; grid-template-columns:1fr 1fr; gap:0 14px; }
+.style-section { border-top:1px solid var(--border); padding-top:14px; margin-top:14px; }
+.style-section:first-child { border-top:none; padding-top:0; margin-top:0; }
+.style-section-title { color:var(--muted); font-size:11px; font-weight:900; text-transform:uppercase; letter-spacing:.12em; margin-bottom:2px; }
+.style-actions { display:flex; gap:10px; align-items:center; margin-top:14px; flex-wrap:wrap; }
+.mini-btn { background:var(--surface2); border:1px solid var(--border); color:var(--aqua); border-radius:8px; padding:8px 12px; cursor:pointer; font-size:12px; font-weight:800; }
+.range-row { display:flex; gap:10px; align-items:center; margin-top:4px; }
+.range-row input[type=range] { flex:1; }
+.fx-row { display:flex; gap:8px; margin-top:4px; flex-wrap:wrap; }
+.fx-chip { border:1px solid var(--border); border-radius:99px; padding:5px 13px; font-size:12px; font-weight:700; cursor:pointer; color:var(--muted); }
+.fx-chip.sel { border-color:var(--teal); color:var(--aqua); }
+/* image fields */
+.img-field { display:flex; align-items:center; gap:12px; margin-top:4px; }
+.img-thumb { width:54px; height:54px; border-radius:10px; background:var(--surface2); border:1px dashed var(--border); display:flex; align-items:center; justify-content:center; font-size:20px; color:var(--muted); overflow:hidden; flex:0 0 auto; }
+.img-thumb img { width:100%; height:100%; object-fit:cover; }
+.img-btn { background:none; border:1px solid var(--border); color:var(--aqua); border-radius:8px; padding:7px 13px; cursor:pointer; font-size:12px; }
+.img-x { background:none; border:none; color:var(--coral); cursor:pointer; font-size:14px; }
+.gal-grid { display:flex; gap:8px; flex-wrap:wrap; margin-top:6px; }
+.gal-grid .img-thumb { cursor:pointer; }
+.gal-item { width:118px; }
+.gal-item .img-thumb { width:100%; height:74px; }
+.caption-input { font-size:11px !important; padding:6px 8px !important; margin-top:5px; border-radius:7px !important; }
+.soc-row { display:grid; grid-template-columns:1fr 1fr; gap:8px 10px; margin-top:4px; }
+.soc-row .soc { display:flex; align-items:center; gap:7px; }
+.soc-row .soc span { font-size:12px; color:var(--muted); width:18px; text-align:center; }
+.size-note { font-size:11px; color:var(--muted); margin-top:8px; }
+.size-note.warn { color:var(--coral); }
+
+/* ── Onboarding strip ─────────────────────────────────────────── */
+.builder-hero {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(330px,.58fr);
+  gap:18px;
+  align-items:stretch;
+  margin-bottom:20px;
+}
+.hero-copy {
+  grid-column:1;
+  grid-row:1;
+  min-height:360px;
+  border:1px solid rgba(140,236,238,.18);
+  border-radius:12px;
+  padding:30px;
+  background:
+    linear-gradient(180deg, rgba(140,236,238,.045), transparent 42%),
+    rgba(7,26,42,.74);
+  box-shadow:0 18px 55px rgba(0,0,0,.20);
+  position:relative;
+  overflow:hidden;
+}
+.hero-copy::before {
+  content:"";
+  position:absolute;
+  left:-20%;
+  right:-20%;
+  top:0;
+  height:1px;
+  background:linear-gradient(90deg, transparent, var(--aqua), var(--gold), transparent);
+  opacity:.7;
+}
+.hero-copy::after {
+  content:"";
+  position:absolute;
+  left:0;
+  right:0;
+  top:0;
+  height:100%;
+  background:linear-gradient(180deg, transparent 0%, rgba(140,236,238,.055) 49%, transparent 51%);
+  transform:translateY(-100%);
+  pointer-events:none;
+  opacity:.55;
+}
+@media (prefers-reduced-motion:no-preference) {
+  .hero-copy::after { animation:heroScan 5.2s ease-in-out infinite; }
+}
+.hero-kicker {
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  color:var(--aqua);
+  background:rgba(17,184,191,.08);
+  border:1px solid rgba(17,184,191,.22);
+  border-radius:999px;
+  padding:7px 11px;
+  font-size:11px;
+  font-weight:900;
+  letter-spacing:0;
+  text-transform:uppercase;
+  margin-bottom:16px;
+}
+.hero-kicker::before {
+  content:"";
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:var(--green);
+  box-shadow:0 0 12px var(--green);
+}
+.hero-copy h1 {
+  max-width:690px;
+  font-size:58px;
+  line-height:.94;
+  letter-spacing:0;
+  margin-bottom:16px;
+}
+.hero-copy h1 span {
+  color:var(--gold);
+}
+.hero-line {
+  display:block;
+}
+.hero-copy h1 .hero-line:first-child {
+  color:var(--text);
+}
+.hero-copy h1 .hero-line:last-child {
+  color:var(--gold);
+}
+.hero-sub {
+  color:#b7d2dc;
+  font-size:17px;
+  line-height:1.48;
+  max-width:620px;
+  margin-bottom:20px;
+}
+.hero-actions {
+  display:flex;
+  flex-wrap:wrap;
+  gap:12px;
+  margin-bottom:18px;
+}
+.hero-btn {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:46px;
+  border-radius:999px;
+  padding:0 18px;
+  border:1px solid rgba(140,236,238,.24);
+  color:var(--text);
+  text-decoration:none;
+  font-size:14px;
+  font-weight:900;
+  background:rgba(4,17,31,.50);
+}
+.hero-btn.primary {
+  color:#03101c;
+  background:var(--aqua);
+  border-color:var(--aqua);
+  box-shadow:none;
+}
+.build-pipeline {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  border:1px solid rgba(140,236,238,.16);
+  border-radius:12px;
+  overflow:hidden;
+  max-width:720px;
+  margin-bottom:14px;
+  background:rgba(4,17,31,.36);
+}
+.pipe-step {
+  position:relative;
+  min-height:70px;
+  padding:12px 12px 12px 14px;
+  border-right:1px solid rgba(140,236,238,.14);
+}
+.pipe-step:last-child { border-right:none; }
+.pipe-step::after {
+  content:"";
+  position:absolute;
+  top:17px;
+  right:-5px;
+  width:9px;
+  height:9px;
+  border-top:1px solid rgba(140,236,238,.45);
+  border-right:1px solid rgba(140,236,238,.45);
+  transform:rotate(45deg);
+  background:#061726;
+  z-index:1;
+}
+.pipe-step:last-child::after { display:none; }
+.pipe-dot {
+  display:block;
+  width:9px;
+  height:9px;
+  border-radius:50%;
+  background:var(--aqua);
+  box-shadow:0 0 0 rgba(140,236,238,0);
+  margin-bottom:9px;
+}
+.pipe-step b {
+  display:block;
+  color:var(--text);
+  font-size:12px;
+  line-height:1.2;
+}
+.pipe-step span {
+  display:block;
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.25;
+  margin-top:4px;
+}
+@media (prefers-reduced-motion:no-preference) {
+  .pipe-step:nth-child(1) .pipe-dot { animation:pipePulse 2.4s ease-in-out infinite; }
+  .pipe-step:nth-child(2) .pipe-dot { animation:pipePulse 2.4s ease-in-out .35s infinite; }
+  .pipe-step:nth-child(3) .pipe-dot { animation:pipePulse 2.4s ease-in-out .7s infinite; }
+  .pipe-step:nth-child(4) .pipe-dot { animation:pipePulse 2.4s ease-in-out 1.05s infinite; }
+}
+.hero-proof {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:0;
+  max-width:720px;
+  border:1px solid rgba(140,236,238,.14);
+  border-radius:12px;
+  overflow:hidden;
+}
+.proof-card {
+  border-right:1px solid rgba(140,236,238,.14);
+  border-radius:0;
+  background:rgba(4,17,31,.32);
+  padding:12px 13px;
+}
+.proof-card:last-child { border-right:none; }
+.proof-card b { display:block; color:var(--text); font-size:13px; line-height:1.25; }
+.proof-card span { display:block; color:var(--muted); font-size:12px; line-height:1.35; margin-top:3px; }
+.launch-panel {
+  grid-column:2;
+  grid-row:1;
+  border:1px solid rgba(140,236,238,.18);
+  border-radius:12px;
+  background:rgba(5,18,30,.86);
+  padding:24px;
+  box-shadow:0 18px 55px rgba(0,0,0,.18);
+}
+.launch-panel h2 {
+  display:block;
+  font-size:22px;
+  line-height:1.2;
+  margin-bottom:6px;
+}
+.launch-panel > p {
+  font-size:13px;
+  line-height:1.55;
+  margin-bottom:16px;
+}
+.price-card {
+  border:1px solid rgba(140,236,238,.16);
+  border-radius:10px;
+  background:rgba(4,17,31,.34);
+  padding:16px;
+  margin-bottom:16px;
+}
+.price-card .label {
+  color:var(--muted);
+  font-size:12px;
+  font-weight:800;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+}
+.price-card .price {
+  color:var(--text);
+  font-size:34px;
+  line-height:1;
+  font-weight:950;
+  letter-spacing:0;
+  margin:6px 0;
+}
+.price-card .small { color:var(--muted); font-size:12px; line-height:1.45; }
+.included-list {
+  display:grid;
+  gap:9px;
+  margin-bottom:18px;
+}
+.included-list span {
+  display:flex;
+  align-items:center;
+  gap:9px;
+  color:#c6dde5;
+  font-size:13px;
+}
+.included-list span::before {
+  content:"";
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  background:var(--teal);
+  box-shadow:0 0 10px rgba(17,184,191,.75);
+  flex:0 0 auto;
+}
+.mini-preview {
+  border:1px solid rgba(140,236,238,.14);
+  border-radius:10px;
+  background:#dff7f9;
+  min-height:116px;
+  padding:14px;
+  color:#061522;
+  overflow:hidden;
+}
+.mini-window {
+  height:100%;
+  border-radius:8px;
+  background:#fff;
+  padding:13px;
+  box-shadow:0 16px 35px rgba(4,17,31,.14);
+}
+.mini-window b { display:block; font-size:15px; margin-bottom:6px; }
+.mini-line { display:block; height:8px; border-radius:999px; background:#dbe9ee; margin:7px 0; }
+.mini-line.short {
+  width:56%;
+  background:linear-gradient(90deg,#11b8bf,#ffd239,#11b8bf);
+  background-size:200% 100%;
+}
+@media (prefers-reduced-motion:no-preference) {
+  .mini-line.short { animation:flowLine 2.6s linear infinite; }
+}
+.onboard { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin:8px 0 22px; }
+@media (max-width:680px){ .onboard { grid-template-columns:1fr; } }
+.onboard-step { background:rgba(7,26,42,.72); border:1px solid var(--border); border-radius:10px; padding:16px 18px; }
+.onboard-step .ob-n { display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px; background:var(--surface2); color:var(--gold); border:1px solid var(--border); border-radius:50%; font-size:12px; font-weight:900; margin-bottom:10px; }
+.onboard-step h3 { font-size:14px; font-weight:800; color:var(--text); margin-bottom:4px; }
+.onboard-step p { font-size:13px; color:var(--muted); margin:0; line-height:1.55; }
+.builder-section-label {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  color:var(--muted);
+  font-size:11px;
+  font-weight:900;
+  letter-spacing:0;
+  text-transform:uppercase;
+  margin:22px 0 14px;
+}
+.builder-section-label::before,
+.builder-section-label::after {
+  content:"";
+  height:1px;
+  flex:1;
+  background:linear-gradient(90deg, transparent, rgba(140,236,238,.22));
+}
+.builder-section-label::after { background:linear-gradient(270deg, transparent, rgba(140,236,238,.22)); }
+.template-picker-section {
+  grid-column:1 / -1;
+}
+.trust-row { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:26px; }
+.trust-pill { display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:600; color:var(--aqua); background:var(--surface); border:1px solid var(--border); border-radius:20px; padding:6px 13px; }
+.trust-pill b { color:var(--text); font-weight:800; }
+.stack-upsell {
+  display:grid;
+  grid-template-columns:1.1fr repeat(3,minmax(0,1fr));
+  gap:12px;
+  margin:10px 0 28px;
+}
+.stack-copy {
+  border:1px solid rgba(140,236,238,.16);
+  border-radius:12px;
+  background:rgba(7,26,42,.72);
+  padding:16px 18px;
+}
+.stack-copy h2 {
+  display:block;
+  font-size:18px;
+  margin-bottom:5px;
+}
+.stack-copy p {
+  margin:0;
+  font-size:13px;
+  line-height:1.45;
+}
+.stack-card {
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  min-height:142px;
+  border:1px solid rgba(140,236,238,.16);
+  border-radius:12px;
+  background:rgba(4,17,31,.48);
+  padding:15px;
+  text-decoration:none;
+  color:var(--text);
+  transition:transform .16s ease, border-color .16s ease, background .16s ease;
+}
+.stack-card:hover {
+  transform:translateY(-2px);
+  border-color:rgba(140,236,238,.42);
+  background:rgba(7,26,42,.86);
+}
+.stack-card b {
+  display:block;
+  font-size:15px;
+  line-height:1.2;
+  margin-bottom:6px;
+}
+.stack-card span {
+  display:block;
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.38;
+}
+.stack-card small {
+  display:block;
+  color:var(--gold);
+  font-size:11px;
+  font-weight:900;
+  margin-top:12px;
+}
+@media (max-width:980px){
+  .builder-hero { grid-template-columns:1fr; }
+  .hero-copy, .launch-panel, .template-picker-section {
+    grid-column:1;
+    grid-row:auto;
+  }
+  .hero-copy { min-height:auto; }
+  .stack-upsell { grid-template-columns:1fr; }
+}
+@media (max-width:640px){
+  .header { padding:12px 16px; }
+  .header-nav { gap:10px; }
+  .header-nav a:not(.header-cta) { display:none; }
+  .header-cta {
+    max-width:84px;
+    overflow:hidden;
+    white-space:nowrap;
+    text-overflow:clip;
+  }
+  .main { padding:18px 16px 64px; }
+  .builder-hero { gap:10px; margin-bottom:10px; }
+  .hero-copy, .launch-panel { border-radius:14px; padding:18px; }
+  .hero-copy {
+    padding:16px 18px;
+  }
+  .hero-kicker {
+    font-size:10px;
+    padding:6px 9px;
+    margin-bottom:10px;
+  }
+  .hero-copy h1 {
+    font-size:36px;
+    line-height:.92;
+    letter-spacing:0;
+    margin-bottom:10px;
+  }
+  .hero-sub {
+    font-size:14px;
+    line-height:1.38;
+    margin-bottom:0;
+  }
+  .hero-actions { display:none; }
+  .hero-btn {
+    width:100%;
+    min-height:42px;
+  }
+  .build-pipeline {
+    display:none;
+  }
+  .pipe-step {
+    min-height:auto;
+    padding:10px 6px;
+    text-align:center;
+  }
+  .pipe-dot {
+    margin:0 auto 6px;
+    width:7px;
+    height:7px;
+  }
+  .pipe-step b { font-size:11px; }
+  .pipe-step span { display:none; }
+  .pipe-step:nth-child(2) { border-right:none; }
+  .pipe-step:nth-child(1),
+  .pipe-step:nth-child(2) { border-bottom:none; }
+  .pipe-step:nth-child(2) { border-right:1px solid rgba(140,236,238,.14); }
+  .pipe-step::after { display:none; }
+  .hero-proof { display:none; }
+  .tpl-row {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:8px;
+  }
+  .tpl-card {
+    min-height:82px;
+    padding:12px;
+  }
+  .tpl-card h3 { font-size:13px; line-height:1.25; }
+  .tpl-card p { font-size:11px; }
+  .builder-section-label {
+    margin:10px 0 8px;
+    font-size:10px;
+  }
+  .template-picker-section {
+    margin-top:0;
+  }
+  .launch-panel {
+    order:5;
+    padding:18px;
+  }
+  .launch-panel .mini-preview { display:none; }
+  .included-list {
+    grid-template-columns:1fr 1fr;
+    gap:8px 10px;
+  }
+  .included-list span {
+    align-items:flex-start;
+    font-size:12px;
+    line-height:1.25;
+  }
+  .builder-hero > .launch-panel {
+    display:none;
+  }
+  .price-card .price { font-size:36px; }
+  .onboard,
+  .trust-row {
+    display:none;
+  }
+  .stack-upsell {
+    margin-top:18px;
+  }
+  .stack-copy,
+  .stack-card {
+    min-height:auto;
+    padding:14px;
+  }
+  .stack-copy p,
+  .stack-card span {
+    font-size:12px;
+  }
+  .cols {
+    margin-top:6px;
+  }
+}
+
+@media (max-width:760px){
+  .header {
+    gap:10px;
+    align-items:flex-start;
+  }
+  .logo {
+    font-size:18px;
+    line-height:1.15;
+    flex-shrink:0;
+  }
+  h1 { font-size:clamp(28px, 9vw, 34px); line-height:1.05; }
+  .card { padding:18px; border-radius:10px; }
+  .row { flex-wrap:wrap; }
+  .link-row { flex-wrap:wrap; }
+  .link-row input:first-child,
+  .link-row button { flex:1 1 100%; }
+  .img-field { flex-wrap:wrap; }
+  .soc-row, .style-grid { grid-template-columns:1fr; }
+  .preview-frame { height:min(560px, 72vh); }
+  .preview-bar { overflow:hidden; }
+  #preview-url { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .modal-bg { padding:14px; }
+  .modal { width:100%; max-height:calc(100vh - 28px); overflow:auto; padding:22px; }
+}
+
+@media (max-width:420px){
+  .header { flex-wrap:wrap; }
+  .header-nav { width:100%; justify-content:flex-start; }
+  .header-cta { max-width:none; }
+  .main { padding-inline:14px; }
+  .hero-copy h1 { font-size:32px; }
+  .hero-copy, .launch-panel, .card { padding:16px; }
+  .tpl-row { grid-template-columns:1fr; }
+  .included-list { grid-template-columns:1fr; }
+  .price-card .price { font-size:32px; }
+  .gal-item { width:calc(50% - 4px); }
+  .status-log { max-height:210px; }
+  .faq summary { font-size:14px; padding:14px; }
+  .faq .faq-a { padding:0 14px 14px; }
+}
+
+@keyframes gridDrift {
+  from { background-position:0 0, 0 0, 0 0; }
+  to { background-position:56px 56px, 56px 56px, 0 0; }
+}
+@keyframes heroScan {
+  0%, 58% { transform:translateY(-100%); }
+  72%, 100% { transform:translateY(100%); }
+}
+@keyframes pipePulse {
+  0%, 100% { box-shadow:0 0 0 0 rgba(140,236,238,0); transform:scale(1); }
+  42% { box-shadow:0 0 0 7px rgba(140,236,238,.12); transform:scale(1.08); }
+}
+@keyframes flowLine {
+  from { background-position:0 0; }
+  to { background-position:200% 0; }
+}
+@keyframes scanAcross {
+  from { transform:translateX(-110%); }
+  to { transform:translateX(110%); }
+}
+
+/* ── Help / FAQ ───────────────────────────────────────────────── */
+.faq-wrap { margin-top:48px; border-top:1px solid var(--border); padding-top:36px; }
+.faq-wrap .faq-title { font-size:22px; font-weight:900; color:var(--text); margin-bottom:6px; display:block; }
+.faq-wrap .faq-sub { color:var(--muted); font-size:14px; margin-bottom:22px; }
+.faq { max-width:760px; }
+.faq details { border:1px solid var(--border); border-radius:10px; background:var(--surface); margin-bottom:10px; overflow:hidden; }
+.faq details[open] { border-color:rgba(140,236,238,.3); }
+.faq summary { cursor:pointer; padding:15px 18px; font-size:15px; font-weight:700; color:var(--text); list-style:none; display:flex; justify-content:space-between; align-items:center; gap:12px; }
+.faq summary::-webkit-details-marker { display:none; }
+.faq summary::after { content:"+"; color:var(--gold); font-size:22px; font-weight:400; line-height:1; flex-shrink:0; }
+.faq details[open] summary::after { content:"\2013"; }
+.faq summary:hover { color:var(--aqua); }
+.faq .faq-a { padding:0 18px 16px; font-size:14px; color:var(--muted); line-height:1.65; }
+.faq .faq-a a { font-weight:600; }
+.faq-help-foot { margin-top:22px; font-size:13px; color:var(--muted); max-width:760px; }
+
+/* ── Bring-your-own-HTML mode ─────────────────────────────────── */
+.tpl-card-custom { border-style:dashed; }
+.html-drop { border:1.5px dashed var(--border); border-radius:10px; padding:20px 16px; text-align:center; margin-bottom:8px; transition:border-color .15s, background .15s; }
+.html-drop.drag { border-color:var(--teal); background:rgba(17,184,191,.07); }
+.html-drop-inner { display:flex; flex-direction:column; gap:6px; align-items:center; color:var(--muted); font-size:13px; }
+.html-drop-inner b { color:var(--text); }
+.edit-panel { border:1px solid var(--border); border-radius:10px; padding:14px; margin-bottom:14px; background:rgba(255,255,255,.025); }
+.edit-panel .edit-actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:10px; }
+.edit-status { font-size:13px; margin-top:8px; color:var(--muted); line-height:1.45; }
+.edit-status.ok { color:var(--teal); }
+.edit-status.bad { color:var(--coral); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <a class="logo" href="/index.html"><span class="logo-dot"></span>Waloogle <span style="color:var(--gold);font-weight:600;font-size:13px;margin-left:4px;">Builder</span></a>
+  <nav class="header-nav" aria-label="Builder navigation">
+    <a href="/index.html">Search Waloogle</a>
+    <a href="/about.html">What is Walrus?</a>
+    <a href="#builder-start" class="header-cta">Start</a>
+  </nav>
+</div>
+
+<div class="main">
+  <section class="builder-hero" aria-labelledby="builder-heading">
+    <div class="hero-copy">
+      <div class="hero-kicker">No code · No terminal · Wallet-owned</div>
+      <h1 id="builder-heading"><span class="hero-line">Build.</span><span class="hero-line">Publish.</span><span class="hero-line">Own.</span></h1>
+      <p class="hero-sub">Pick a template or paste your own HTML, preview it live, then publish to a <b style="color:#dbeef2;font-weight:800">.sui address your wallet holds</b> — no host, no platform that can take it down. It lands on decentralised Walrus storage and is <b style="color:var(--aqua);font-weight:800">born indexed in Waloogle</b>, so people <em style="font-style:normal;color:var(--gold)">and the AI agents crawling the on-chain web</em> find it the moment it's live.</p>
+      <div class="hero-actions">
+        <a class="hero-btn primary" href="#builder-start">Choose template</a>
+        <a class="hero-btn" href="#help">How it works</a>
+      </div>
+      <div class="build-pipeline" aria-label="Waloogle Builder publish flow">
+        <div class="pipe-step"><span class="pipe-dot"></span><b>Design</b><span>template or HTML</span></div>
+        <div class="pipe-step"><span class="pipe-dot"></span><b>Name</b><span>claim .sui</span></div>
+        <div class="pipe-step"><span class="pipe-dot"></span><b>Publish</b><span>store on Walrus</span></div>
+        <div class="pipe-step"><span class="pipe-dot"></span><b>Index</b><span>listed in search</span></div>
+      </div>
+      <div class="hero-proof" aria-label="Builder benefits">
+        <div class="proof-card"><b>5 minutes</b><span>From blank page to live URL.</span></div>
+        <div class="proof-card"><b>$19</b><span>Name, storage, publish, index.</span></div>
+        <div class="proof-card"><b>Yours</b><span>Held by your Sui wallet.</span></div>
+      </div>
+    </div>
+
+    <div class="template-picker-section">
+      <div class="builder-section-label" id="builder-start">Choose a starting point</div>
+      <div class="tpl-row" id="tpl-row"></div>
+    </div>
+
+    <aside class="launch-panel" aria-label="What the builder includes">
+      <h2>What ships</h2>
+      <p>One checkout. One page. One wallet-owned site.</p>
+      <div class="price-card">
+        <div class="label">Launch price</div>
+        <div class="price">$19</div>
+        <div class="small">Paid in SUI at the live oracle price.</div>
+      </div>
+      <div class="included-list">
+        <span>5+ character .sui name</span>
+        <span>1 year Walrus storage</span>
+        <span>Wallet-held site object</span>
+        <span>Found by people &amp; AI agents</span>
+      </div>
+      <div class="mini-preview" aria-hidden="true">
+        <div class="mini-window">
+          <b>yourname.wal.app</b>
+          <span class="mini-line"></span>
+          <span class="mini-line"></span>
+          <span class="mini-line short"></span>
+        </div>
+      </div>
+    </aside>
+  </section>
+
+  <div class="builder-section-label">3 steps</div>
+  <div class="onboard">
+    <div class="onboard-step">
+      <span class="ob-n">1</span>
+      <h3>Design</h3>
+      <p>Template, images, links, or your own HTML.</p>
+    </div>
+    <div class="onboard-step">
+      <span class="ob-n">2</span>
+      <h3>Name</h3>
+      <p>Choose the address: <b style="color:var(--aqua)">yourname.wal.app</b>.</p>
+    </div>
+    <div class="onboard-step">
+      <span class="ob-n">3</span>
+      <h3>Publish</h3>
+      <p>Approve in your wallet. Walrus stores it. Waloogle lists it.</p>
+    </div>
+  </div>
+  <div class="trust-row">
+    <span class="trust-pill">⏱️ <b>~5 minutes</b></span>
+    <span class="trust-pill">🔑 <b>Wallet-owned</b></span>
+    <span class="trust-pill">🖥️ <b>No CLI</b></span>
+    <span class="trust-pill">🔎 <b>Born indexed</b></span>
+  </div>
+
+  <div class="cols">
+    <div><!-- left column: form -->
+
+      <div class="card">
+        <h2><span class="step-num">1</span><span id="step1-title">Fill in your page</span></h2>
+        <div id="form-fields"></div>
+      </div>
+
+      <div class="card" id="style-card">
+        <h2><span class="step-num">2</span>Make it yours</h2>
+        <div class="style-section">
+          <div class="style-section-title">Layout</div>
+          <div class="style-grid">
+            <div>
+              <label>Layout width</label>
+              <select id="f-layout" onchange="setStyle('layout',this.value)"></select>
+            </div>
+            <div>
+              <label>Corner radius</label>
+              <select id="f-radius" onchange="setStyle('radius',this.value)"></select>
+            </div>
+            <div>
+              <label>Buttons & links</label>
+              <select id="f-button" onchange="setStyle('button',this.value)"></select>
+            </div>
+            <div>
+              <label>Text alignment</label>
+              <select id="f-align" onchange="setStyle('align',this.value)"></select>
+            </div>
+          </div>
+        </div>
+        <div class="style-section">
+          <div class="style-section-title">Colour</div>
+          <div class="style-grid">
+            <div>
+              <label>Background</label>
+              <select id="f-bg" onchange="setStyle('bg',this.value)"></select>
+            </div>
+            <div>
+              <label>Image darken overlay</label>
+              <div class="range-row"><input type="range" id="f-bgOverlay" min="0" max="85" value="35" oninput="setStyle('bgOverlay',this.value)"><span class="muted-sm" id="bgOverlay-val">35%</span></div>
+            </div>
+          </div>
+          <label>Accent colour</label>
+          <div class="swatches" id="swatches"></div>
+          <label>Background colours</label>
+          <div class="swatches">
+            <input type="color" id="f-bgcolor" value="#0a1420" oninput="setStyle('bgColor',this.value)">
+            <input type="color" id="f-bgcolor2" value="#12334a" oninput="setStyle('bgColor2',this.value)">
+            <span class="muted-sm">base + second colour for gradients and patterns</span>
+          </div>
+          <label>Background image</label>
+          <div class="img-field">
+            <div class="img-thumb" id="thumb-bgImage">＋</div>
+            <button class="img-btn" onclick="pickBgImage()">Upload background</button>
+            <button class="img-x" id="imgx-bgImage" style="display:none" onclick="clearBgImage()">remove</button>
+          </div>
+        </div>
+        <div class="style-section">
+          <div class="style-section-title">Type</div>
+          <div class="style-grid">
+            <div>
+              <label>Font</label>
+              <select id="f-font" onchange="setStyle('font',this.value)"></select>
+            </div>
+            <div>
+              <label>Heading size</label>
+              <select id="f-heading" onchange="setStyle('heading',this.value)"></select>
+            </div>
+          </div>
+        </div>
+        <div class="style-section">
+          <div class="style-section-title">Effects</div>
+          <label>Effects</label>
+          <div class="fx-row" id="fx-row"></div>
+          <div class="style-grid">
+            <div>
+              <label>Hover lift</label>
+              <select id="f-hover" onchange="setStyle('hover',this.value)"></select>
+            </div>
+            <div>
+              <label>Section divider</label>
+              <select id="f-divider" onchange="setStyle('divider',this.value)"></select>
+            </div>
+          </div>
+        </div>
+        <div class="style-section" id="tpl-style-wrap">
+          <div class="style-section-title">Template extras</div>
+          <div id="tpl-style-fields"></div>
+        </div>
+        <div class="style-actions">
+          <button class="mini-btn" onclick="surpriseMe()" type="button">🎲 surprise me</button>
+          <span class="muted-sm">randomises design only; your words and images stay put</span>
+        </div>
+      </div>
+
+      <div class="card" id="name-card">
+        <h2><span class="step-num">3</span>Pick your .sui name</h2>
+        <div class="row" style="align-items:center;">
+          <input type="text" id="f-suiname" placeholder="yourname" maxlength="63" style="flex:2;">
+          <span style="flex:0 0 auto;color:var(--muted);font-weight:700;">.sui</span>
+        </div>
+        <div class="name-status" id="name-status"></div>
+        <p class="muted-sm">5+ characters: $10/yr (included). Shorter names cost more — 4 chars $100, 3 chars $500.</p>
+      </div>
+
+      <div class="card" id="checkout-card">
+        <h2><span class="step-num" id="checkout-step-num">4</span><span id="checkout-title">Publish</span></h2>
+        <div class="quote-box" id="quote-box" style="display:none;">
+          <div class="line"><span>Your .sui name (1 yr)</span><span id="q-name">—</span></div>
+          <div class="line"><span id="q-fee-label">Publish + 1 yr storage + indexing</span><span id="q-fee">—</span></div>
+          <div class="total"><span>Total</span><span id="q-total">—</span></div>
+          <div class="line" style="margin-top:6px;"><span>≈ in SUI (live oracle price)</span><span id="q-sui">—</span></div>
+        </div>
+        <div class="size-note" id="size-note"></div>
+        <button class="btn btn-secondary" id="connect-btn" onclick="openWalletModal()">🔗 Connect Wallet</button>
+        <button class="btn btn-primary" id="publish-btn" disabled onclick="submitBuilder()">Publish my page</button>
+        <div class="status-log" id="status-log"></div>
+        <p class="muted-sm" id="checkout-help" style="margin-top:12px;">Two wallet approvals: one to register your name, pay, and mint your site object — one to point your name at it. Your wallet owns both. We store your page's content on Walrus for you (you can verify the content hash on-chain).</p>
+      </div>
+
+      <div class="card success-card" id="success-card" style="display:none;">
+        <h2>🎉 You're on the decentralised web</h2>
+        <p>Your page is propagating to Walrus storage nodes — it typically goes live within a couple of minutes.</p>
+        <p id="success-links"></p>
+        <p style="margin-top:10px;">
+          <span class="pill">Owned by your wallet</span>
+          <span class="pill">Indexed in Waloogle</span>
+          <span class="pill">Agent-ready</span>
+        </p>
+        <button class="btn btn-secondary" onclick="location.href='/boost.html?object_id='+window._siteObjectId">⚡ Boost to top of search — 1 SUI</button>
+      </div>
+
+    </div>
+
+    <div class="preview-col"><!-- right column: live preview -->
+      <div class="preview-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span id="preview-url">yourname.wal.app</span></div>
+      <iframe class="preview-frame" id="preview" sandbox="allow-scripts allow-popups" title="Live preview"></iframe>
+    </div>
+  </div>
+
+  <section class="stack-upsell" aria-labelledby="stack-title">
+    <div class="stack-copy">
+      <h2 id="stack-title">Then build the stack around it.</h2>
+      <p>Your site is the front door. Add search visibility, wallet messaging, and community ops when you are ready.</p>
+    </div>
+    <a class="stack-card" href="/boost.html" target="_self">
+      <div>
+        <b>Waloogle Boost</b>
+        <span>Push your new page higher in Waloogle search results for launch traffic.</span>
+      </div>
+      <small>Promote the page</small>
+    </a>
+    <a class="stack-card" href="https://sealedmail.wal.app" target="_blank" rel="noopener">
+      <div>
+        <b>SealedMail</b>
+        <span>Add wallet-to-wallet messaging so visitors, buyers, and agents can reach you.</span>
+      </div>
+      <small>Add inbox</small>
+    </a>
+    <a class="stack-card" href="https://mantraray.wal.app" target="_blank" rel="noopener">
+      <div>
+        <b>MantraRay</b>
+        <span>Turn your Telegram into a managed Sui community channel with bot ops.</span>
+      </div>
+      <small>Run community</small>
+    </a>
+  </section>
+
+  <!-- ── Help / FAQ ─────────────────────────────────────────────── -->
+  <div class="faq-wrap" id="help">
+    <div class="faq-title">Questions, answered</div>
+    <p class="faq-sub">New to this? Everything you need to know before you publish.</p>
+    <div class="faq">
+
+      <details>
+        <summary>Do I need cryptocurrency to do this?</summary>
+        <div class="faq-a">You need a small amount of <b>SUI</b> — the coin used on the Sui network — to cover the $19. The price is set in dollars and charged in SUI at the live exchange rate when you publish. If you don't have any yet, you can buy SUI on most major exchanges or swap from another chain into your wallet, then come back and publish.</div>
+      </details>
+
+      <details>
+        <summary>What wallet do I need, and how do I connect?</summary>
+        <div class="faq-a">Any Sui wallet works — <b>Slush</b>, <b>Nightly</b>, <b>Suiet</b>, or <b>Martian</b>. Install the browser extension (or use the wallet app's built-in browser on mobile), then click <b>Connect Wallet</b> at the Publish step and approve the request. That's it — we never see your keys.</div>
+      </details>
+
+      <details>
+        <summary>What does the $19 include?</summary>
+        <div class="faq-a">Publishing your page, <b>one year of storage</b> on Walrus, your <b>.sui name</b> for a year (5+ characters), and automatic listing in the Waloogle search index. It's priced in dollars and paid in SUI. Shorter names cost more — 4 characters is $100/yr, 3 characters is $500/yr — because they're scarce.</div>
+      </details>
+
+      <details>
+        <summary>What's a “.sui name” and the “.wal.app” address?</summary>
+        <div class="faq-a">Your <b>.sui name</b> is your name on Sui's naming service — think of it like a domain. Your published page is reachable at <b>yourname.wal.app</b>. The name is registered to <b>your wallet</b>, so it's yours for the year and renewable after that.</div>
+      </details>
+
+      <details>
+        <summary>Is the page really mine? Can you take it down?</summary>
+        <div class="faq-a">Yes, it's yours. The site object and the .sui name are minted directly to <b>your wallet</b> — not ours. We store your page's content on Walrus on your behalf, and you can verify the content hash on-chain. We can't edit, move, or take down your page.</div>
+      </details>
+
+      <details>
+        <summary>I already deployed a site on Walrus — can I just give it a name?</summary>
+        <div class="faq-a">Yes — that's exactly what <a href="/claim.html">🏷 Claim your site</a> is for. If you deployed via the CLI but never registered a name, your site has no <b>.wal.app</b> address and can't be found in search. Connect the wallet that owns it, pick a name, and we'll register it and point it at your existing site — no rebuilding, no re-uploading.</div>
+      </details>
+
+      <details>
+        <summary>Can I change my page after I publish?</summary>
+        <div class="faq-a">Yes. Choose <b>Edit an existing site</b>, connect the wallet that owns the Site object, paste or load your replacement HTML, and approve a <b>$3</b> update paid in SUI. Your existing .sui name keeps pointing at the same site object.</div>
+      </details>
+
+      <details>
+        <summary>Can I use my own design or code instead of a template?</summary>
+        <div class="faq-a">Yes. Pick <b>⟨/⟩ Bring your own HTML</b> at the top, then drop in or paste your finished page. For now it's <b>one self-contained file</b> — put your CSS and JavaScript inline and embed images as data-URIs, and it publishes exactly as written. We read your page <b>&lt;title&gt;</b> and meta description for the search listing automatically. Multi-file and zip uploads are on the way.</div>
+      </details>
+
+      <details>
+        <summary>How do people and AI agents find my page?</summary>
+        <div class="faq-a">Every page published here is <b>born indexed</b> in <a href="/index.html">Waloogle</a>, the search engine for the Walrus web — used by people and by the AI agents that search Walrus for on-chain sites. No extra step needed. Want to sit at the top of results for a launch? You can <a href="/boost.html">boost</a> after publishing.</div>
+      </details>
+
+      <details>
+        <summary>Is my payment refundable?</summary>
+        <div class="faq-a">Publishing is an on-chain action, so like registering a domain it can't be reversed once you've approved it. Preview carefully and double-check your .sui name before you publish.</div>
+      </details>
+
+      <details>
+        <summary>What is Walrus, exactly?</summary>
+        <div class="faq-a">Walrus is decentralised storage on the Sui network — instead of living on one company's servers, your page is stored across many independent nodes and owned by your wallet. Full explainer here: <a href="/about.html">What is Walrus?</a></div>
+      </details>
+
+    </div>
+    <p class="faq-help-foot">Still stuck? Reach the Ancient Order of Absurdity on <a href="https://t.me/ancientabsurdity" target="_blank" rel="noopener">Telegram</a> or <a href="https://x.com/ancientabsurd" target="_blank" rel="noopener">X</a> and we'll help you get published.</p>
+  </div>
+</div>
+
+<div class="modal-bg" id="modal-bg" onclick="if(event.target===this)closeWalletModal()">
+  <div class="modal">
+    <h2 style="margin-bottom:4px;">Connect a Sui wallet</h2>
+    <p class="muted-sm" id="modal-sub">Choose a detected wallet:</p>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="builder-sdk.js"></script>
+<script>
+// ── Config ───────────────────────────────────────────────────────────────────
+const NETWORK   = "mainnet";
+const FULFILL_URL = "https://waloogle-crawler.thesuit.workers.dev/publish-ping";
+const EDIT_FULFILL_URL = "https://waloogle-crawler.thesuit.workers.dev/edit-ping";
+const STORAGE_EPOCHS = 26; // ~1 year
+const MAX_PAGE_BYTES = 1_400_000; // keep page (incl. images) under ~1.4MB
+
+const { SuiJsonRpcClient, getJsonRpcFullnodeUrl, Transaction, suins, computeBlobId, checkout, toBase64 } = BuilderSDK;
+const SUI_RPC_URL = getJsonRpcFullnodeUrl(NETWORK);
+const client = new SuiJsonRpcClient({ url: SUI_RPC_URL, network: NETWORK }).$extend(suins());
+const suinsClient = client.suins;
+
+// ── Style system ─────────────────────────────────────────────────────────────
+const FONTS = [
+  { id:"inter",    label:"Inter — clean",            head:"Inter",                body:"Inter",           gf:"Inter:wght@400;600;900" },
+  { id:"space",    label:"Space Grotesk — techy",    head:"'Space Grotesk'",      body:"Inter",           gf:"Space+Grotesk:wght@500;700&family=Inter:wght@400;600" },
+  { id:"playfair", label:"Playfair — elegant",       head:"'Playfair Display'",   body:"'Source Sans 3'", gf:"Playfair+Display:wght@600;800&family=Source+Sans+3:wght@400;600" },
+  { id:"bebas",    label:"Bebas — loud",             head:"'Bebas Neue'",         body:"Inter",           gf:"Bebas+Neue&family=Inter:wght@400;600" },
+  { id:"orbitron", label:"Orbitron — sci-fi",        head:"Orbitron",             body:"Inter",           gf:"Orbitron:wght@600;900&family=Inter:wght@400;600" },
+  { id:"plex",     label:"Plex Mono — dev",          head:"'IBM Plex Mono'",      body:"'IBM Plex Sans'", gf:"IBM+Plex+Mono:wght@500;700&family=IBM+Plex+Sans:wght@400;600" },
+  { id:"archivo",  label:"Archivo Black — heavy",    head:"'Archivo Black'",      body:"Archivo",         gf:"Archivo+Black&family=Archivo:wght@400;600" },
+  { id:"pixel",    label:"Press Start — retro game", head:"'Press Start 2P'",     body:"Inter",           gf:"Press+Start+2P&family=Inter:wght@400;600" },
+  { id:"sora",     label:"Sora — polished SaaS",     head:"Sora",                 body:"Inter",           gf:"Sora:wght@500;700;800&family=Inter:wght@400;600" },
+  { id:"outfit",   label:"Outfit — friendly",        head:"Outfit",               body:"Outfit",          gf:"Outfit:wght@400;600;800" },
+  { id:"serifdm",  label:"DM Serif + Sans — editorial", head:"'DM Serif Display'", body:"'DM Sans'",       gf:"DM+Serif+Display&family=DM+Sans:wght@400;500;700" },
+  { id:"jetbrains",label:"JetBrains Mono — hacker",  head:"'JetBrains Mono'",     body:"'JetBrains Mono'", gf:"JetBrains+Mono:wght@400;600;800" },
+  { id:"unbounded",label:"Unbounded — maximal",      head:"Unbounded",            body:"Manrope",         gf:"Unbounded:wght@500;800&family=Manrope:wght@400;600;700" },
+  { id:"caveat",   label:"Caveat accents — handmade",head:"Caveat",               body:"Inter",           gf:"Caveat:wght@600;700&family=Inter:wght@400;600;800" },
+];
+const BGS = [
+  { id:"dark",     label:"Solid dark" },
+  { id:"light",    label:"Solid light" },
+  { id:"gradient", label:"Gradient" },
+  { id:"animated", label:"Animated gradient" },
+  { id:"glow",     label:"Radial glow" },
+  { id:"customGradient", label:"2-colour gradient" },
+  { id:"stripes",  label:"Diagonal stripes" },
+  { id:"dots",     label:"Dot grid" },
+  { id:"stars",    label:"Starfield" },
+  { id:"image",    label:"Image background" },
+];
+const FX = [
+  { id:"neon",  label:"⚡ Neon glow" },
+  { id:"glass", label:"🫧 Glass cards" },
+  { id:"grain", label:"🎞 Film grain" },
+  { id:"float", label:"🎈 Float animation" },
+  { id:"gradText", label:"🌈 Gradient headings" },
+  { id:"shadow", label:"☁ Soft card shadows" },
+];
+const LAYOUTS = [
+  { id:"narrow", label:"Narrow" },
+  { id:"regular", label:"Regular" },
+  { id:"wide", label:"Wide" },
+];
+const RADII = [
+  { id:"sharp", label:"Sharp" },
+  { id:"soft", label:"Soft" },
+  { id:"round", label:"Round" },
+];
+const BUTTONS = [
+  { id:"filled", label:"Filled" },
+  { id:"outline", label:"Outline" },
+  { id:"pill", label:"Pill" },
+];
+const HEADINGS = [
+  { id:"normal", label:"Normal" },
+  { id:"large", label:"Large" },
+  { id:"huge", label:"Huge" },
+];
+const ALIGNS = [
+  { id:"center", label:"Centered" },
+  { id:"left", label:"Left" },
+];
+const HOVERS = [
+  { id:"none", label:"None" },
+  { id:"low", label:"Low" },
+  { id:"high", label:"High" },
+];
+const DIVIDERS = [
+  { id:"line", label:"Line" },
+  { id:"glow", label:"Glow line" },
+  { id:"none", label:"None" },
+];
+const ACCENTS = ["#11b8bf","#ffd239","#ff6d61","#18a87b","#8b7bff","#ff8de1","#e8f4f8"];
+const GRAIN_URI = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E";
+const STAR_URI = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cg fill='white'%3E%3Ccircle cx='22' cy='34' r='1'/%3E%3Ccircle cx='108' cy='18' r='1.2'/%3E%3Ccircle cx='194' cy='58' r='.9'/%3E%3Ccircle cx='66' cy='128' r='1.1'/%3E%3Ccircle cx='156' cy='162' r='1'/%3E%3Ccircle cx='206' cy='202' r='1.2'/%3E%3C/g%3E%3C/svg%3E";
+
+// ── Templates (schema-driven) ────────────────────────────────────────────────
+const SOCIALS = [
+  { id:"x", label:"𝕏", ph:"https://x.com/…" },
+  { id:"telegram", label:"✈", ph:"https://t.me/…" },
+  { id:"discord", label:"🎮", ph:"https://discord.gg/…" },
+  { id:"github", label:"🐙", ph:"https://github.com/…" },
+  { id:"website", label:"🌐", ph:"https://…" },
+];
+const SOCIAL_NAMES = { x:"X", telegram:"Telegram", discord:"Discord", github:"GitHub", website:"Website" };
+
+const TEMPLATES = {
+  profile: {
+    emoji:"👤", label:"Profile", desc:"Link-in-bio for you or your project", title:"Fill in your page",
+    defaults:{ font:"inter", bg:"dark", accent:"#11b8bf", fx:[], tpl:{ avatarShape:"circle", linkLayout:"list" } },
+    styleFields:[
+      { k:"avatarShape", label:"Avatar shape", options:[["circle","Circle"],["rounded","Rounded"],["hex","Hexagon"]] },
+      { k:"linkLayout", label:"Links as", options:[["list","List"],["grid","2-col grid"],["icons","Icon row"]] },
+    ],
+    fields:[
+      { k:"avatar", type:"image", label:"Avatar / logo", max:512 },
+      { k:"name", type:"text", label:"Display name", ph:"Ada of Sui", max:60, req:true },
+      { k:"tag", type:"text", label:"Tagline", ph:"Move developer · Walrus believer", max:120, req:true },
+      { k:"bio", type:"textarea", label:"About", ph:"One short paragraph about you or your project.", max:900 },
+      { k:"socials", type:"socials", label:"Socials" },
+      { k:"links", type:"links", label:"More links" },
+    ],
+  },
+  coin: {
+    emoji:"🪙", label:"Coin launch", desc:"Live Cetus price + buy button", title:"Fill in your coin launch",
+    defaults:{ font:"space", bg:"glow", accent:"#ffd239", fx:["neon"], tpl:{ priceStyle:"big", showStats:"show", chartLink:"hide", tickerWatermark:"show" } },
+    styleFields:[
+      { k:"priceStyle", label:"Price box", options:[["big","Big number"],["tape","Ticker tape"],["inline","Minimal inline"]] },
+      { k:"showStats", label:"Stats row", options:[["show","Show"],["hide","Hide"]] },
+      { k:"chartLink", label:"Chart link", options:[["hide","Hide"],["show","Show"]] },
+      { k:"tickerWatermark", label:"Ticker watermark", options:[["show","Show"],["hide","Hide"]] },
+    ],
+    fields:[
+      { k:"logo", type:"image", label:"Coin logo", max:512 },
+      { k:"name", type:"text", label:"Coin name", ph:"Freaky Coin", max:60, req:true },
+      { k:"ticker", type:"text", label:"Ticker", ph:"FREAKY", max:12, req:true, upper:true },
+      { k:"cointype", type:"text", label:"Coin type (leave empty if not deployed yet)", ph:"0x…::module::TICKER", max:200 },
+      { k:"tag", type:"text", label:"One-liner", ph:"The most absurd coin on Sui", max:120, req:true },
+      { k:"supply", type:"text", label:"Total supply (display only)", ph:"1,000,000,000", max:40 },
+      { k:"charturl", type:"text", label:"Chart URL (GeckoTerminal / Birdeye)", ph:"https://www.geckoterminal.com/...", max:300 },
+      { k:"bio", type:"textarea", label:"The story", ph:"Why this coin exists. Lore encouraged.", max:900 },
+      { k:"socials", type:"socials", label:"Socials" },
+      { k:"links", type:"links", label:"More links" },
+    ],
+  },
+  project: {
+    emoji:"🚀", label:"Project pitch", desc:"Kickstarter-style page with support box", title:"Fill in your project",
+    defaults:{ font:"archivo", bg:"gradient", accent:"#ff6d61", fx:["glass"], tpl:{ bannerHeight:"m", milestoneStyle:"diamond", supportPlace:"top", progress:"hide" } },
+    styleFields:[
+      { k:"bannerHeight", label:"Banner height", options:[["s","Small"],["m","Medium"],["l","Large"]] },
+      { k:"milestoneStyle", label:"Milestones", options:[["diamond","Diamond list"],["numbered","Numbered"],["checks","Progress checks"]] },
+      { k:"supportPlace", label:"Support box", options:[["top","Top"],["bottom","Bottom"]] },
+      { k:"progress", label:"Progress bar", options:[["hide","Hide"],["show","Show"]] },
+    ],
+    fields:[
+      { k:"banner", type:"image", label:"Banner image", max:1280 },
+      { k:"name", type:"text", label:"Project name", ph:"The Walrus Atlas", max:60, req:true },
+      { k:"tag", type:"text", label:"One-liner", ph:"Mapping every byte of the decentralised web", max:140, req:true },
+      { k:"bio", type:"textarea", label:"The pitch", ph:"What you're building, why it matters, what supporters make possible.", max:2000 },
+      { k:"goal", type:"text", label:"Goal (display only)", ph:"5,000 SUI", max:40 },
+      { k:"raised", type:"text", label:"Raised so far (display only)", ph:"1,850 SUI", max:40 },
+      { k:"progresspct", type:"text", label:"% of goal (0-100, display only)", ph:"37", max:3 },
+      { k:"wallet", type:"text", label:"Support wallet address (SUI)", ph:"0x…", max:70 },
+      { k:"milestones", type:"textarea", label:"Milestones (one per line, supports [x] and [ ])", ph:"[x] Prototype — done\n[ ] Beta — Q3\n[ ] Mainnet — Q4", max:1200 },
+      { k:"socials", type:"socials", label:"Socials" },
+      { k:"links", type:"links", label:"More links" },
+    ],
+  },
+  portfolio: {
+    emoji:"🎨", label:"Portfolio", desc:"Gallery grid for your work", title:"Fill in your portfolio",
+    defaults:{ font:"playfair", bg:"light", accent:"#13202c", fx:[], tpl:{ gridStyle:"masonry", galleryFrame:"light" } },
+    styleFields:[
+      { k:"gridStyle", label:"Gallery grid", options:[["masonry","Masonry columns"],["squares","Uniform squares"],["single","Single large column"]] },
+      { k:"galleryFrame", label:"Gallery frames", options:[["light","Light"],["dark","Dark"]] },
+    ],
+    fields:[
+      { k:"avatar", type:"image", label:"Avatar", max:512 },
+      { k:"name", type:"text", label:"Name", ph:"Ada Lovelace", max:60, req:true },
+      { k:"tag", type:"text", label:"What you do", ph:"Generative artist · NFT creator", max:120, req:true },
+      { k:"bio", type:"textarea", label:"About", ph:"A short artist statement.", max:900 },
+      { k:"gallery", type:"gallery", label:"Work (up to 6 images)", max:1024, count:6 },
+      { k:"socials", type:"socials", label:"Socials" },
+      { k:"links", type:"links", label:"More links" },
+    ],
+  },
+  blog: {
+    emoji:"📰", label:"Blog / newsletter", desc:"Posts, essays, images, issue links", title:"Fill in your blog",
+    defaults:{ font:"serifdm", bg:"light", accent:"#0f766e", fx:["shadow"], tpl:{ postLayout:"stack", heroStyle:"editorial", subscribeBox:"top", byline:"show", imageMode:"feature" } },
+    styleFields:[
+      { k:"postLayout", label:"Post layout", options:[["stack","Stacked notes"],["digest","Digest cards"],["zine","Zine board"]] },
+      { k:"heroStyle", label:"Hero style", options:[["editorial","Editorial"],["poster","Poster"],["minimal","Minimal"]] },
+      { k:"subscribeBox", label:"Subscribe box", options:[["top","Top"],["bottom","Bottom"],["hide","Hide"]] },
+      { k:"byline", label:"Byline", options:[["show","Show"],["hide","Hide"]] },
+      { k:"imageMode", label:"Images", options:[["feature","Featured"],["strip","Strip"],["scattered","Scattered"]] },
+    ],
+    fields:[
+      { k:"banner", type:"image", label:"Hero image", max:1280 },
+      { k:"name", type:"text", label:"Publication title", ph:"The Walrus Dispatch", max:70, req:true },
+      { k:"tag", type:"text", label:"Deck / promise", ph:"Small notes from the decentralised web", max:150, req:true },
+      { k:"author", type:"text", label:"Author / editor", ph:"Ada of Sui", max:80 },
+      { k:"issue", type:"text", label:"Issue label", ph:"Issue 001 · June 2026", max:80 },
+      { k:"signup", type:"text", label:"Subscribe / archive URL", ph:"https://...", max:300 },
+      { k:"bio", type:"textarea", label:"Intro", ph:"Set the scene for this issue, essay, or tiny internet magazine.", max:1200 },
+      { k:"pullquote", type:"text", label:"Pull quote", ph:"The web gets stranger when people own the page.", max:180 },
+      { k:"posts", type:"textarea", label:"Posts (one per line: Title — short note)", ph:"Builder log — what shipped this week\nReading list — three links worth your time\nTiny opinion — decentralised websites should feel alive", max:2500 },
+      { k:"gallery", type:"gallery", label:"Inline images (up to 5, captions optional)", max:1024, count:5 },
+      { k:"socials", type:"socials", label:"Socials" },
+      { k:"links", type:"links", label:"More links" },
+    ],
+  },
+};
+
+// ── State ────────────────────────────────────────────────────────────────────
+const DEFAULT_STYLE = {
+  font:"inter", bg:"dark", accent:"#11b8bf", bgColor:"#0a1420", bgColor2:"#12334a",
+  layout:"regular", radius:"soft", button:"filled", heading:"normal", align:"center",
+  bgOverlay:"35", bgImage:null, hover:"low", divider:"line", fx:[], tpl:{},
+};
+let wallet = null, address = null;
+let template = "profile";
+let style = { ...DEFAULT_STYLE, fx:[], tpl:{} };
+let images = {};   // key -> dataURI
+let gallery = {};  // key -> [{uri, caption}]
+let fieldStore = {};
+let nameOk = false, currentQuote = null, checkTimer = null, toastTimer = null;
+let customMode = false, customHtml = "", customName = "", customTag = "";
+let editMode = false, editSiteObjectId = "", editDomain = "", editOwnerOk = false, editQuote = null;
+
+// ── Toast / log ──────────────────────────────────────────────────────────────
+function toast(msg, kind) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.style.borderColor = kind === "error" ? "rgba(255,109,97,.5)" : "var(--border)";
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 4200);
+}
+function log(msg) {
+  const el = document.getElementById("status-log");
+  el.textContent += (el.textContent ? "\n" : "") + msg;
+  el.scrollTop = el.scrollHeight;
+}
+function esc(s){ return String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+
+// ── Form rendering (schema-driven) ───────────────────────────────────────────
+function collectFormState() {
+  const box = document.getElementById("form-fields");
+  if (!box) return;
+  box.querySelectorAll("input[id^='f-'], textarea[id^='f-']").forEach(e => {
+    if (e.id.startsWith("f-soc-")) return;
+    fieldStore[e.id.slice(2)] = e.value;
+  });
+  fieldStore.links = [];
+  document.querySelectorAll("#links .link-row").forEach(r => {
+    const [l,u] = r.querySelectorAll("input");
+    if (l.value.trim() || u.value.trim()) fieldStore.links.push({ label:l.value, url:u.value });
+  });
+  fieldStore.socials = {};
+  SOCIALS.forEach(s => {
+    const e = document.getElementById("f-soc-" + s.id);
+    if (e) fieldStore.socials[s.id] = e.value;
+  });
+}
+function restoreFormState(tpl) {
+  for (const f of tpl.fields) {
+    const e = document.getElementById("f-" + f.k);
+    if (e && fieldStore[f.k] != null) e.value = fieldStore[f.k];
+  }
+  SOCIALS.forEach(s => {
+    const e = document.getElementById("f-soc-" + s.id);
+    if (e && fieldStore.socials?.[s.id]) e.value = fieldStore.socials[s.id];
+  });
+  if (document.getElementById("links")) {
+    document.getElementById("links").innerHTML = "";
+    const rows = fieldStore.links?.length ? fieldStore.links : [{ label:"", url:"" }];
+    rows.forEach(l => addLinkRow(l.label, l.url));
+  }
+}
+function renderTemplatePicker() {
+  const row = document.getElementById("tpl-row");
+  row.innerHTML = "";
+  for (const [id, tpl] of Object.entries(TEMPLATES)) {
+    const d = document.createElement("div");
+    d.className = "tpl-card" + (id === template ? " sel" : "");
+    d.id = "tpl-" + id;
+    d.innerHTML = `<h3>${tpl.emoji} ${tpl.label}</h3><p>${tpl.desc}</p>`;
+    d.onclick = () => selectTemplate(id);
+    row.appendChild(d);
+  }
+  // Bring-your-own-HTML card
+  const cd = document.createElement("div");
+  cd.className = "tpl-card tpl-card-custom" + (customMode ? " sel" : "");
+  cd.id = "tpl-custom";
+  cd.innerHTML = `<h3>⟨/⟩ Bring your own HTML</h3><p>Upload or paste a finished page — publish it as-is</p>`;
+  cd.onclick = () => selectCustom();
+  row.appendChild(cd);
+
+  const ed = document.createElement("div");
+  ed.className = "tpl-card tpl-card-custom" + (editMode ? " sel" : "");
+  ed.id = "tpl-edit";
+  ed.innerHTML = `<h3>✎ Edit existing site</h3><p>Update a wallet-owned Site object for $3</p>`;
+  ed.onclick = () => selectEdit();
+  row.appendChild(ed);
+}
+
+function renderForm() {
+  const tpl = TEMPLATES[template];
+  document.getElementById("step1-title").textContent = tpl.title;
+  const box = document.getElementById("form-fields");
+  box.innerHTML = "";
+  for (const f of tpl.fields) {
+    const lab = document.createElement("label");
+    lab.textContent = f.label;
+    box.appendChild(lab);
+    if (f.type === "text") {
+      const i = document.createElement("input");
+      i.type = "text"; i.id = "f-" + f.k; i.placeholder = f.ph || ""; i.maxLength = f.max || 200;
+      if (f.upper) i.style.textTransform = "uppercase";
+      i.addEventListener("input", onFieldInput);
+      box.appendChild(i);
+    } else if (f.type === "textarea") {
+      const i = document.createElement("textarea");
+      i.id = "f-" + f.k; i.placeholder = f.ph || ""; i.maxLength = f.max || 2000;
+      i.addEventListener("input", onFieldInput);
+      box.appendChild(i);
+    } else if (f.type === "image") {
+      const d = document.createElement("div");
+      d.className = "img-field";
+      d.innerHTML = `<div class="img-thumb" id="thumb-${f.k}">＋</div>
+                     <button class="img-btn" onclick="pickImage('${f.k}',${f.max})">Upload image</button>
+                     <button class="img-x" id="imgx-${f.k}" style="display:none" onclick="clearImage('${f.k}')">remove</button>`;
+      box.appendChild(d);
+      if (images[f.k]) setThumb(f.k);
+    } else if (f.type === "gallery") {
+      const d = document.createElement("div");
+      d.className = "gal-grid"; d.id = "gal-" + f.k;
+      box.appendChild(d);
+      renderGallery(f.k, f.count, f.max);
+    } else if (f.type === "socials") {
+      const d = document.createElement("div");
+      d.className = "soc-row";
+      d.innerHTML = SOCIALS.map(s =>
+        `<div class="soc"><span>${s.label}</span><input type="url" id="f-soc-${s.id}" placeholder="${s.ph}" maxlength="300"></div>`).join("");
+      box.appendChild(d);
+      d.querySelectorAll("input").forEach(i => i.addEventListener("input", onFieldInput));
+    } else if (f.type === "links") {
+      const d = document.createElement("div");
+      d.id = "links";
+      box.appendChild(d);
+      const add = document.createElement("button");
+      add.className = "add-link"; add.textContent = "+ add link";
+      add.onclick = () => addLinkRow();
+      box.appendChild(add);
+    }
+  }
+  restoreFormState(tpl);
+}
+
+function onFieldInput(){ refreshPreview(); updateSizeNote(); }
+
+function addLinkRow(label, url) {
+  const div = document.createElement("div");
+  div.className = "link-row";
+  div.innerHTML = `<input type="text" placeholder="Label" maxlength="40">
+                   <input type="url" placeholder="https://…" maxlength="300">
+                   <button title="remove" onclick="this.parentNode.remove();refreshPreview()">×</button>`;
+  const [l,u] = div.querySelectorAll("input");
+  if (label) l.value = label; if (url) u.value = url;
+  l.addEventListener("input", onFieldInput); u.addEventListener("input", onFieldInput);
+  document.getElementById("links").appendChild(div);
+}
+
+// ── Images (client-side resize/compress → data URIs) ─────────────────────────
+function compressFile(file, maxDim) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const sc = Math.min(1, maxDim / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.max(1, Math.round(img.width * sc));
+      c.height = Math.max(1, Math.round(img.height * sc));
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(img.src);
+      resolve(c.toDataURL("image/jpeg", 0.82));
+    };
+    img.onerror = reject;
+    img.src = URL.createObjectURL(file);
+  });
+}
+function filePick(cb) {
+  const inp = document.createElement("input");
+  inp.type = "file"; inp.accept = "image/*";
+  inp.onchange = () => inp.files[0] && cb(inp.files[0]);
+  inp.click();
+}
+function pickImage(key, maxDim) {
+  filePick(async (file) => {
+    try { images[key] = await compressFile(file, maxDim); setThumb(key); refreshPreview(); updateSizeNote(); }
+    catch { toast("Could not read that image.", "error"); }
+  });
+}
+function setThumb(key) {
+  const t = document.getElementById("thumb-" + key);
+  if (t) t.innerHTML = `<img src="${images[key]}" alt="">`;
+  const x = document.getElementById("imgx-" + key);
+  if (x) x.style.display = "inline";
+}
+function clearImage(key) {
+  delete images[key];
+  const t = document.getElementById("thumb-" + key);
+  if (t) t.textContent = "＋";
+  const x = document.getElementById("imgx-" + key);
+  if (x) x.style.display = "none";
+  refreshPreview(); updateSizeNote();
+}
+function pickBgImage() {
+  filePick(async (file) => {
+    try {
+      style.bgImage = await compressFile(file, 1600);
+      style.bg = "image";
+      syncStylePanel(); refreshPreview(); updateSizeNote();
+    } catch { toast("Could not read that background.", "error"); }
+  });
+}
+function clearBgImage() {
+  style.bgImage = null;
+  if (style.bg === "image") style.bg = "gradient";
+  syncStylePanel(); refreshPreview(); updateSizeNote();
+}
+function galleryItem(item) {
+  return typeof item === "string" ? { uri:item, caption:"" } : { uri:item?.uri || "", caption:item?.caption || "" };
+}
+function renderGallery(key, count, maxDim) {
+  const box = document.getElementById("gal-" + key);
+  if (!box) return;
+  box.innerHTML = "";
+  gallery[key] = (gallery[key] || []).map(galleryItem).filter(g => g.uri);
+  (gallery[key] || []).forEach((item, i) => {
+    const wrap = document.createElement("div");
+    wrap.className = "gal-item";
+    const t = document.createElement("div");
+    t.className = "img-thumb"; t.title = "click image to remove";
+    t.innerHTML = `<img src="${item.uri}" alt="">`;
+    t.onclick = () => { gallery[key].splice(i,1); renderGallery(key, count, maxDim); refreshPreview(); updateSizeNote(); };
+    const cap = document.createElement("input");
+    cap.className = "caption-input"; cap.type = "text"; cap.placeholder = "caption";
+    cap.maxLength = 120; cap.value = item.caption || "";
+    cap.addEventListener("input", () => { gallery[key][i].caption = cap.value; refreshPreview(); updateSizeNote(); });
+    wrap.appendChild(t); wrap.appendChild(cap);
+    box.appendChild(wrap);
+  });
+  if ((gallery[key] || []).length < count) {
+    const add = document.createElement("div");
+    add.className = "img-thumb"; add.textContent = "＋"; add.title = "add image";
+    add.onclick = () => filePick(async (file) => {
+      try {
+        gallery[key] = gallery[key] || [];
+        gallery[key].push({ uri:await compressFile(file, maxDim), caption:"" });
+        renderGallery(key, count, maxDim); refreshPreview(); updateSizeNote();
+      } catch { toast("Could not read that image.", "error"); }
+    });
+    box.appendChild(add);
+  }
+}
+function updateSizeNote() {
+  const bytes = new TextEncoder().encode(generatePage(getFields())).length;
+  const el = document.getElementById("size-note");
+  const kb = Math.round(bytes / 1024);
+  el.textContent = `Page size: ${kb} KB` + (bytes > MAX_PAGE_BYTES ? ` — over the ${Math.round(MAX_PAGE_BYTES/1024)} KB limit, remove or shrink images` : "");
+  el.className = "size-note" + (bytes > MAX_PAGE_BYTES ? " warn" : "");
+  updatePublishBtn();
+}
+
+// ── Template + style selection ───────────────────────────────────────────────
+function styleWithDefaults(tplId, overrides) {
+  const d = TEMPLATES[tplId].defaults || {};
+  const tplDefaults = d.tpl || {};
+  return {
+    ...DEFAULT_STYLE,
+    ...d,
+    ...overrides,
+    fx:[...(overrides?.fx || d.fx || [])],
+    tpl:{ ...tplDefaults, ...(overrides?.tpl || {}) },
+    bgColor: overrides?.bgColor || d.bgColor || (d.bg === "light" ? "#f7f9fb" : DEFAULT_STYLE.bgColor),
+    bgColor2: overrides?.bgColor2 || d.bgColor2 || DEFAULT_STYLE.bgColor2,
+  };
+}
+function selectTemplate(tpl) {
+  collectFormState();
+  customMode = false; editMode = false;
+  const sc = document.getElementById("style-card"); if (sc) sc.style.display = "";
+  const nc = document.getElementById("name-card"); if (nc) nc.style.display = "";
+  template = tpl;
+  document.querySelectorAll(".tpl-card").forEach(c => c.classList.toggle("sel", c.id === "tpl-" + tpl));
+  style = styleWithDefaults(tpl);
+  syncStylePanel();
+  renderForm();
+  refreshPreview(); updateSizeNote();
+}
+
+// ── Bring-your-own-HTML mode ─────────────────────────────────────────────────
+function selectCustom() {
+  collectFormState();
+  customMode = true; editMode = false;
+  template = "custom";
+  document.querySelectorAll(".tpl-card").forEach(c => c.classList.toggle("sel", c.id === "tpl-custom"));
+  const sc = document.getElementById("style-card"); if (sc) sc.style.display = "none";
+  const nc = document.getElementById("name-card"); if (nc) nc.style.display = "";
+  document.getElementById("step1-title").textContent = "Paste or upload your HTML";
+  renderCustomForm();
+  refreshPreview(); updateSizeNote();
+}
+async function selectEdit() {
+  collectFormState();
+  editMode = true; customMode = true; template = "custom";
+  document.querySelectorAll(".tpl-card").forEach(c => c.classList.toggle("sel", c.id === "tpl-edit"));
+  const sc = document.getElementById("style-card"); if (sc) sc.style.display = "none";
+  const nc = document.getElementById("name-card"); if (nc) nc.style.display = "none";
+  document.getElementById("step1-title").textContent = "Edit an existing site";
+  renderCustomForm();
+  renderEditPanel();
+  refreshPreview(); updateSizeNote();
+  await ensureEditQuote();
+  updatePublishBtn();
+}
+function renderCustomForm() {
+  const box = document.getElementById("form-fields");
+  box.innerHTML = `
+    <p class="muted-sm" style="margin-bottom:12px">Bring a finished page — your own HTML, with CSS and JavaScript inline and any images embedded as data-URIs. It publishes exactly as written, owned by your wallet. <b style="color:var(--text)">One self-contained file for now</b> — multi-file sites are coming.</p>
+    <div id="html-drop" class="html-drop">
+      <input type="file" id="html-file" accept=".html,.htm,text/html" style="display:none">
+      <div class="html-drop-inner">
+        <div style="font-size:26px;line-height:1">⟨/⟩</div>
+        <div><b>Drop your .html file here</b> &nbsp;or&nbsp; <button type="button" class="mini-btn" onclick="document.getElementById('html-file').click()">choose a file</button></div>
+        <div class="muted-sm" id="html-file-name">No file chosen — or paste your HTML below.</div>
+      </div>
+    </div>
+    <label>HTML source</label>
+    <textarea id="f-customhtml" spellcheck="false" style="min-height:240px;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:12.5px;line-height:1.5" placeholder="&lt;!doctype html&gt;&#10;&lt;html&gt;&#10;  …your page…&#10;&lt;/html&gt;"></textarea>
+    <div class="row" style="margin-top:8px;gap:10px">
+      <div><label>Page title</label><input type="text" id="f-customname" maxlength="70" placeholder="My page" oninput="onCustomInput()"></div>
+      <div><label>One-line description</label><input type="text" id="f-customtag" maxlength="160" placeholder="What this page is" oninput="onCustomInput()"></div>
+    </div>
+    <p class="muted-sm" style="margin-top:8px">Title &amp; description are how your page appears in Waloogle search results — we read them from your file's &lt;title&gt; and meta description when we can.</p>
+  `;
+  document.getElementById("f-customhtml").value = customHtml;
+  if (customName) document.getElementById("f-customname").value = customName;
+  if (customTag)  document.getElementById("f-customtag").value  = customTag;
+  const ta = document.getElementById("f-customhtml");
+  ta.addEventListener("input", () => { customHtml = ta.value; onCustomInput(); });
+  document.getElementById("html-file").addEventListener("change", function(){ this.files[0] && readHtmlFile(this.files[0]); });
+  const drop = document.getElementById("html-drop");
+  ["dragover","dragenter"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("drag"); }));
+  ["dragleave","drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("drag"); }));
+  drop.addEventListener("drop", e => { const file = e.dataTransfer.files[0]; if (file) readHtmlFile(file); });
+}
+function renderEditPanel() {
+  const box = document.getElementById("form-fields");
+  const panel = document.createElement("div");
+  panel.className = "edit-panel";
+  panel.innerHTML = `
+    <label>Existing .sui name or Site object ID</label>
+    <input type="text" id="f-edit-site" placeholder="mysite.sui or 0x..." value="${esc(editDomain || editSiteObjectId)}">
+    <div class="edit-actions">
+      <button type="button" class="mini-btn" onclick="verifyEditSite()">Verify ownership</button>
+      <button type="button" class="mini-btn" onclick="loadCurrentEditPage()">Load current page</button>
+    </div>
+    <div class="edit-status" id="edit-status">Connect the wallet that owns the Site object, then verify it here.</div>
+  `;
+  box.prepend(panel);
+  document.getElementById("f-edit-site").addEventListener("input", () => {
+    editOwnerOk = false; editSiteObjectId = ""; editDomain = "";
+    setEditStatus("Verify ownership after changing the target.");
+    updatePublishBtn();
+  });
+}
+function readHtmlFile(file) {
+  if (file.size > MAX_PAGE_BYTES) { toast("That file is over the " + Math.round(MAX_PAGE_BYTES/1024) + " KB limit.", "error"); return; }
+  const r = new FileReader();
+  r.onload = () => {
+    customHtml = String(r.result || "");
+    const ta = document.getElementById("f-customhtml"); if (ta) ta.value = customHtml;
+    const nm = document.getElementById("html-file-name"); if (nm) nm.textContent = "Loaded: " + file.name + " (" + Math.round(file.size/1024) + " KB)";
+    autofillMetaFromHtml(customHtml);
+    onCustomInput();
+  };
+  r.onerror = () => toast("Could not read that file.", "error");
+  r.readAsText(file);
+}
+function autofillMetaFromHtml(html) {
+  try {
+    const doc = new DOMParser().parseFromString(html, "text/html");
+    const t = (doc.querySelector("title")?.textContent || "").trim();
+    const d = (doc.querySelector('meta[name="description"]')?.getAttribute("content") || "").trim();
+    const nEl = document.getElementById("f-customname"), gEl = document.getElementById("f-customtag");
+    if (t && nEl && !nEl.value) { nEl.value = t.slice(0,70);  customName = nEl.value; }
+    if (d && gEl && !gEl.value) { gEl.value = d.slice(0,160); customTag  = gEl.value; }
+  } catch {}
+}
+function onCustomInput() {
+  const ta = document.getElementById("f-customhtml"); if (ta) customHtml = ta.value;
+  const n  = document.getElementById("f-customname");  if (n)  customName = n.value;
+  const g  = document.getElementById("f-customtag");   if (g)  customTag  = g.value;
+  refreshPreview(); updateSizeNote();
+}
+function setEditStatus(msg, kind) {
+  const el = document.getElementById("edit-status");
+  if (!el) return;
+  el.textContent = msg;
+  el.className = "edit-status" + (kind ? " " + kind : "");
+}
+async function suiRpc(method, params) {
+  const r = await fetch(SUI_RPC_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ jsonrpc:"2.0", id:1, method, params }),
+  });
+  const j = await r.json();
+  if (j.error) throw new Error(j.error.message);
+  return j.result;
+}
+function normalizeEditTarget(raw) {
+  const v = String(raw || "").trim().toLowerCase();
+  if (!v) return { kind:"empty" };
+  if (/^0x[0-9a-f]{64}$/.test(v)) return { kind:"object", siteObjectId:v };
+  const label = v.endsWith(".sui") ? v.slice(0, -4) : v;
+  if (/^[a-z0-9-]{3,63}$/.test(label) && !label.startsWith("-") && !label.endsWith("-")) {
+    return { kind:"domain", domain:label + ".sui" };
+  }
+  return { kind:"bad" };
+}
+function findWalrusSiteIdDeep(value, depth = 0) {
+  if (!value || depth > 8) return null;
+  if (typeof value === "object") {
+    if (typeof value.walrus_site_id === "string" && value.walrus_site_id.startsWith("0x")) return value.walrus_site_id;
+    if (typeof value.walrusSiteId === "string" && value.walrusSiteId.startsWith("0x")) return value.walrusSiteId;
+    if (Array.isArray(value)) {
+      for (const item of value) {
+        const found = findWalrusSiteIdDeep(item, depth + 1);
+        if (found) return found;
+      }
+    } else {
+      for (const [k, v] of Object.entries(value)) {
+        if (/walrus.*site/i.test(k) && typeof v === "string" && v.startsWith("0x")) return v;
+        const found = findWalrusSiteIdDeep(v, depth + 1);
+        if (found) return found;
+      }
+    }
+  }
+  return null;
+}
+async function resolveEditTarget() {
+  const input = document.getElementById("f-edit-site")?.value || "";
+  const target = normalizeEditTarget(input);
+  if (target.kind === "object") return target;
+  if (target.kind !== "domain") throw new Error("Enter a .sui name or a 0x Site object ID.");
+  let rec = null;
+  try { rec = await suinsClient.getNameRecord(target.domain); } catch (e) {
+    throw new Error("Could not resolve " + target.domain + " — paste the Site object ID instead.");
+  }
+  const siteObjectId = findWalrusSiteIdDeep(rec);
+  if (!siteObjectId) throw new Error("That name record did not expose walrus_site_id here. Paste the Site object ID instead.");
+  return { kind:"domain", domain:target.domain, siteObjectId };
+}
+function ownerAddressOf(owner) {
+  if (owner?.AddressOwner) return owner.AddressOwner;
+  if (owner?.ObjectOwner) return owner.ObjectOwner;
+  if (typeof owner === "string") return owner;
+  return null;
+}
+async function ensureEditQuote() {
+  if (editQuote) return editQuote;
+  editQuote = await checkout.quoteEdit();
+  return editQuote;
+}
+async function verifyEditSite() {
+  try {
+    if (!address) throw new Error("Connect your wallet first.");
+    setEditStatus("Resolving and checking ownership…");
+    const target = await resolveEditTarget();
+    const obj = await suiRpc("sui_getObject", [target.siteObjectId, { showOwner:true, showType:true }]);
+    const data = obj?.data;
+    if (!data?.type?.includes("::site::Site")) throw new Error("That object is not a Walrus Site.");
+    const owner = ownerAddressOf(data.owner);
+    if (!owner || owner.toLowerCase() !== address.toLowerCase()) {
+      throw new Error("Connected wallet does not own this Site object.");
+    }
+    editSiteObjectId = target.siteObjectId;
+    editDomain = target.domain || "";
+    editOwnerOk = true;
+    await ensureEditQuote();
+    setEditStatus("Ownership verified: " + editSiteObjectId.slice(0,10) + "…" + editSiteObjectId.slice(-6), "ok");
+  } catch (e) {
+    editOwnerOk = false;
+    setEditStatus(e.message || String(e), "bad");
+  }
+  updatePublishBtn();
+}
+async function loadCurrentEditPage() {
+  try {
+    if (!editOwnerOk) await verifyEditSite();
+    if (!editDomain) throw new Error("Live-page loading needs the .sui name. Paste the current HTML or enter the name, not only the object ID.");
+    const label = editDomain.replace(/\.sui$/, "");
+    setEditStatus("Fetching https://" + label + ".wal.app …");
+    const r = await fetch("https://" + label + ".wal.app", { redirect:"follow" });
+    if (!r.ok) throw new Error("Portal returned HTTP " + r.status + ". Paste your replacement HTML instead.");
+    customHtml = await r.text();
+    const ta = document.getElementById("f-customhtml"); if (ta) ta.value = customHtml;
+    autofillMetaFromHtml(customHtml);
+    onCustomInput();
+    setEditStatus("Loaded current page HTML. Make your edits, preview, then pay $3 & update.", "ok");
+  } catch (e) {
+    setEditStatus(e.message || String(e), "bad");
+  }
+}
+function setStyle(k, v) {
+  style[k] = v;
+  if (k === "bgOverlay") document.getElementById("bgOverlay-val").textContent = v + "%";
+  if (k === "bg") syncStylePanel();
+  refreshPreview(); updateSizeNote();
+}
+function setTplStyle(k, v) {
+  style.tpl = { ...(style.tpl || {}), [k]:v };
+  refreshPreview(); updateSizeNote();
+}
+function toggleFx(id, el) {
+  const i = style.fx.indexOf(id);
+  if (i === -1) style.fx.push(id); else style.fx.splice(i,1);
+  el.classList.toggle("sel", i === -1);
+  refreshPreview(); updateSizeNote();
+}
+function optionsHtml(opts, current) {
+  return opts.map(o => `<option value="${o.id}"${o.id===current?" selected":""}>${o.label}</option>`).join("");
+}
+function tupleOptionsHtml(opts, current) {
+  return opts.map(o => `<option value="${o[0]}"${o[0]===current?" selected":""}>${o[1]}</option>`).join("");
+}
+function syncBgThumb() {
+  const t = document.getElementById("thumb-bgImage");
+  if (t) t.innerHTML = style.bgImage ? `<img src="${style.bgImage}" alt="">` : "＋";
+  const x = document.getElementById("imgx-bgImage");
+  if (x) x.style.display = style.bgImage ? "inline" : "none";
+}
+function surpriseMe() {
+  const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+  style = styleWithDefaults(template, {
+    font: pick(FONTS).id,
+    bg: pick(BGS).id,
+    accent: pick(ACCENTS),
+    bgColor: pick(["#071521","#102033","#f6f7fb","#141414","#13261f","#261326"]),
+    bgColor2: pick(["#12334a","#5138ff","#ff8de1","#ffd239","#18a87b","#ff6d61"]),
+    layout: pick(LAYOUTS).id,
+    radius: pick(RADII).id,
+    button: pick(BUTTONS).id,
+    heading: pick(HEADINGS).id,
+    align: pick(ALIGNS).id,
+    hover: pick(HOVERS).id,
+    divider: pick(DIVIDERS).id,
+    bgOverlay: String(pick(["20","35","50","65"])),
+    bgImage: style.bgImage || null,
+    fx: FX.filter(() => Math.random() > .52).map(f => f.id),
+    tpl: Object.fromEntries((TEMPLATES[template].styleFields || []).map(f => [f.k, pick(f.options)[0]])),
+  });
+  if (style.bg === "image" && !style.bgImage) style.bg = "stars";
+  syncStylePanel(); refreshPreview(); updateSizeNote();
+}
+function syncStylePanel() {
+  style = styleWithDefaults(template, style);
+  const fsel = document.getElementById("f-font");
+  fsel.innerHTML = FONTS.map(f => `<option value="${f.id}"${f.id===style.font?" selected":""}>${f.label}</option>`).join("");
+  document.getElementById("f-layout").innerHTML = optionsHtml(LAYOUTS, style.layout);
+  document.getElementById("f-radius").innerHTML = optionsHtml(RADII, style.radius);
+  document.getElementById("f-button").innerHTML = optionsHtml(BUTTONS, style.button);
+  document.getElementById("f-align").innerHTML = optionsHtml(ALIGNS, style.align);
+  document.getElementById("f-heading").innerHTML = optionsHtml(HEADINGS, style.heading);
+  document.getElementById("f-hover").innerHTML = optionsHtml(HOVERS, style.hover);
+  document.getElementById("f-divider").innerHTML = optionsHtml(DIVIDERS, style.divider);
+  const bsel = document.getElementById("f-bg");
+  bsel.innerHTML = BGS.map(b => `<option value="${b.id}"${b.id===style.bg?" selected":""}>${b.label}</option>`).join("");
+  document.getElementById("f-bgcolor").value = style.bgColor;
+  document.getElementById("f-bgcolor2").value = style.bgColor2;
+  document.getElementById("f-bgOverlay").value = style.bgOverlay || "35";
+  document.getElementById("bgOverlay-val").textContent = (style.bgOverlay || "35") + "%";
+  syncBgThumb();
+  const sw = document.getElementById("swatches");
+  sw.innerHTML = "";
+  ACCENTS.forEach(c => {
+    const s = document.createElement("div");
+    s.className = "swatch" + (c === style.accent ? " sel" : "");
+    s.style.background = c;
+    s.onclick = () => { style.accent = c; syncStylePanel(); refreshPreview(); };
+    sw.appendChild(s);
+  });
+  const custom = document.createElement("input");
+  custom.type = "color"; custom.value = /^#[0-9a-f]{6}$/i.test(style.accent) ? style.accent : "#11b8bf";
+  custom.title = "custom accent";
+  custom.oninput = () => { style.accent = custom.value; refreshPreview(); };
+  sw.appendChild(custom);
+  const fx = document.getElementById("fx-row");
+  fx.innerHTML = "";
+  FX.forEach(f => {
+    const c = document.createElement("div");
+    c.className = "fx-chip" + (style.fx.includes(f.id) ? " sel" : "");
+    c.textContent = f.label;
+    c.onclick = () => toggleFx(f.id, c);
+    fx.appendChild(c);
+  });
+  const extras = document.getElementById("tpl-style-fields");
+  const wrap = document.getElementById("tpl-style-wrap");
+  const fields = TEMPLATES[template].styleFields || [];
+  wrap.style.display = fields.length ? "block" : "none";
+  extras.innerHTML = fields.map(f => `<div><label>${f.label}</label><select onchange="setTplStyle('${f.k}',this.value)">${tupleOptionsHtml(f.options, style.tpl?.[f.k])}</select></div>`).join("");
+}
+
+// ── Read form state ──────────────────────────────────────────────────────────
+function val(k){ const e = document.getElementById("f-"+k); return e ? e.value.trim() : ""; }
+function getFields() {
+  if (customMode) {
+    return {
+      template: "custom", customHtml,
+      name: customName, tag: customTag, bio: "",
+      links: [], socials: [], gallery: [],
+      style: { ...style, fx:[...style.fx], tpl:{ ...(style.tpl || {}) } },
+      suiname: document.getElementById("f-suiname").value.trim().toLowerCase(),
+    };
+  }
+  const links = [];
+  document.querySelectorAll("#links .link-row").forEach(r => {
+    const [l,u] = r.querySelectorAll("input");
+    if (l.value.trim() && u.value.trim()) links.push({ label:l.value.trim(), url:u.value.trim() });
+  });
+  const socials = [];
+  SOCIALS.forEach(s => {
+    const e = document.getElementById("f-soc-" + s.id);
+    if (e && e.value.trim()) socials.push({ id:s.id, url:e.value.trim() });
+  });
+  return {
+    template,
+    name: val("name"), tag: val("tag"), bio: val("bio"),
+    ticker: val("ticker").toUpperCase(), cointype: val("cointype"), supply: val("supply"), charturl: val("charturl"),
+    goal: val("goal"), raised: val("raised"), progresspct: val("progresspct"), wallet: val("wallet"), milestones: val("milestones"),
+    author: val("author"), issue: val("issue"), signup: val("signup"), pullquote: val("pullquote"), posts: val("posts"),
+    avatar: images.avatar || images.logo || null,
+    banner: images.banner || null,
+    gallery: (gallery.gallery || []).map(galleryItem).filter(g => g.uri),
+    links, socials,
+    style: { ...style, fx:[...style.fx], tpl:{ ...(style.tpl || {}) } },
+    suiname: document.getElementById("f-suiname").value.trim().toLowerCase(),
+  };
+}
+
+// ── Shared page-generation helpers ───────────────────────────────────────────
+function tplOpt(f, k, fallback){ return f.style?.tpl?.[k] || fallback; }
+function fontOf(f){ return FONTS.find(x => x.id === f.style.font) || FONTS[0]; }
+function fontLink(f){ return `<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=${fontOf(f).gf}&display=swap" rel="stylesheet">`; }
+
+function isLight(f){ return f.style.bg === "light"; }
+function inkOf(f){ return isLight(f) ? "#16222e" : "#eef3f7"; }
+function mutedOf(f){ return isLight(f) ? "#5d7080" : "#8fa3b0"; }
+function cardOf(f){
+  if (f.style.fx.includes("glass")) return isLight(f) ? "rgba(255,255,255,.55)" : "rgba(255,255,255,.06)";
+  return isLight(f) ? "#ffffff" : "rgba(255,255,255,.045)";
+}
+function borderOf(f){ return isLight(f) ? "rgba(22,34,46,.12)" : "rgba(255,255,255,.13)"; }
+function radiusOf(f){ return ({ sharp:"3px", soft:"14px", round:"28px" })[f.style.radius] || "14px"; }
+function wrapWidthOf(f){ return ({ narrow:"520px", regular:"720px", wide:"980px" })[f.style.layout] || "720px"; }
+function headingSizeOf(f){ return ({ normal:"clamp(25px,4.5vw,32px)", large:"clamp(29px,6.2vw,42px)", huge:"clamp(33px,8.4vw,56px)" })[f.style.heading] || "clamp(25px,4.5vw,32px)"; }
+function hoverLiftOf(f){ return ({ none:"0", low:"-2px", high:"-7px" })[f.style.hover] || "-2px"; }
+function galleryItems(f){ return (f.gallery || []).map(galleryItem).filter(g => g.uri); }
+function cssUrl(uri){ return String(uri || "").replace(/"/g,"%22").replace(/\)/g,"%29"); }
+
+function bodyBg(f) {
+  const c = f.style.bgColor, c2 = f.style.bgColor2 || f.style.accent, a = f.style.accent;
+  switch (f.style.bg) {
+    case "light":    return `background:${f.style.bgColor === "#0a1420" ? "#f7f9fb" : c};`;
+    case "gradient": return `background:linear-gradient(160deg, ${c} 0%, color-mix(in srgb, ${c} 55%, ${a}) 100%); background-attachment:fixed;`;
+    case "animated": return `background:linear-gradient(270deg, ${c}, color-mix(in srgb, ${c} 50%, ${a}), ${c}); background-size:600% 600%; animation:bgshift 18s ease infinite;`;
+    case "glow":     return `background:radial-gradient(ellipse 80% 55% at 50% -5%, color-mix(in srgb, ${a} 38%, transparent), transparent 70%), ${c};`;
+    case "customGradient": return `background:linear-gradient(135deg, ${c}, ${c2}); background-attachment:fixed;`;
+    case "stripes":  return `background:repeating-linear-gradient(135deg, ${c} 0 18px, color-mix(in srgb, ${c2} 70%, ${c}) 18px 36px); background-attachment:fixed;`;
+    case "dots":     return `background:radial-gradient(circle at 1px 1px, color-mix(in srgb, ${a} 40%, transparent) 1px, transparent 0), ${c}; background-size:24px 24px;`;
+    case "stars":    return `background:${c} url("${STAR_URI}") repeat;`;
+    case "image":    return f.style.bgImage ? `background:linear-gradient(rgba(0,0,0,${Number(f.style.bgOverlay || 35)/100}),rgba(0,0,0,${Number(f.style.bgOverlay || 35)/100})), url("${cssUrl(f.style.bgImage)}") center/cover fixed;` : `background:${c};`;
+    default:         return `background:${c};`;
+  }
+}
+
+function sharedCss(f) {
+  const glow = f.style.fx.includes("neon");
+  const glass = f.style.fx.includes("glass");
+  const float_ = f.style.fx.includes("float");
+  const gradText = f.style.fx.includes("gradText");
+  const shadow = f.style.fx.includes("shadow");
+  const fo = fontOf(f);
+  return `
+  :root { --accent:${f.style.accent}; --ink:${inkOf(f)}; --mut:${mutedOf(f)}; --card:${cardOf(f)}; --bd:${borderOf(f)}; --radius:${radiusOf(f)}; --wrap:${wrapWidthOf(f)}; --h1:${headingSizeOf(f)}; --lift:${hoverLiftOf(f)}; }
+  * { margin:0; padding:0; box-sizing:border-box; min-width:0; }
+  html, body { overflow-x:hidden; max-width:100%; }
+  img, svg, video, canvas { max-width:100%; height:auto; }
+  @keyframes bgshift { 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
+  @keyframes floaty { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-9px)} }
+  body { font-family:${fo.body},ui-sans-serif,system-ui,sans-serif; ${bodyBg(f)} color:var(--ink); min-height:100vh; line-height:1.65; overflow-wrap:anywhere; -webkit-text-size-adjust:100%; }
+  h1,h2,.head { font-family:${fo.head},${fo.body},sans-serif; }
+  p, .bio, .tag, figcaption, .lnk, .cta, .socrow a { overflow-wrap:anywhere; }
+  h1 { font-size:var(--h1); line-height:1.05; overflow-wrap:anywhere; ${glow ? "text-shadow:0 0 20px var(--accent);" : ""} ${gradText ? "background:linear-gradient(90deg,var(--accent),currentColor);-webkit-background-clip:text;background-clip:text;color:transparent;" : ""} }
+  .cardbox { background:var(--card); border:1px solid var(--bd); border-radius:var(--radius); ${glass ? "backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);" : ""} ${shadow ? "box-shadow:0 18px 60px rgba(0,0,0,.18);" : ""} }
+  .cta { display:block; background:${f.style.button === "outline" ? "transparent" : "var(--accent)"}; color:${f.style.button === "outline" ? "var(--accent)" : (isLight(f) ? "#fff" : "#0b1016")}; border:${f.style.button === "outline" ? "1px solid var(--accent)" : "1px solid transparent"}; border-radius:${f.style.button === "pill" ? "999px" : "var(--radius)"}; padding:15px; font-weight:900;
+         font-size:16px; text-decoration:none; text-align:center; ${glow ? "box-shadow:0 0 26px color-mix(in srgb, var(--accent) 55%, transparent);" : ""} transition:transform .15s, border-color .15s; }
+  .cta:hover { transform:translateY(var(--lift)); }
+  .lnk { display:block; background:${f.style.button === "filled" ? "var(--card)" : "transparent"}; border:1px solid ${f.style.button === "outline" ? "var(--accent)" : "var(--bd)"}; border-radius:${f.style.button === "pill" ? "999px" : "var(--radius)"}; padding:12px; margin-bottom:9px;
+         color:var(--ink); text-decoration:none; font-weight:600; font-size:14px; ${glass ? "backdrop-filter:blur(10px);" : ""}
+         transition:border-color .15s, transform .12s; }
+  .lnk:hover { border-color:var(--accent); transform:translateY(var(--lift)); }
+  .socrow { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-bottom:18px; }
+  .socrow a { background:var(--card); border:1px solid var(--bd); border-radius:99px; padding:6px 15px; font-size:13px;
+              font-weight:700; color:var(--ink); text-decoration:none; }
+  .socrow a:hover { border-color:var(--accent); }
+  .divider { height:1px; margin:22px 0; background:${f.style.divider === "none" ? "transparent" : "var(--bd)"}; ${f.style.divider === "glow" ? "box-shadow:0 0 18px var(--accent);background:linear-gradient(90deg,transparent,var(--accent),transparent);" : ""} }
+  .heroimg { ${float_ ? "animation:floaty 5s ease-in-out infinite;" : ""} }
+  .foot { margin-top:28px; font-size:11px; color:var(--mut); opacity:.85; text-align:center; }
+  .foot a { color:var(--mut); }
+  .cta, .lnk { white-space:normal; }
+  @media (max-width:560px){
+    .socrow { gap:6px; }
+    .socrow a { padding:6px 12px; font-size:12px; }
+    .divider { margin:18px 0; }
+  }
+  ${f.style.fx.includes("grain") ? `body::after { content:""; position:fixed; inset:0; pointer-events:none; background-image:url("${GRAIN_URI}"); opacity:.06; z-index:9; }` : ""}`;
+}
+
+function pageHead(f, titleStr, extraMeta) {
+  const jsonld = JSON.stringify({
+    "@context":"https://schema.org", "@type":"WebPage",
+    name: titleStr, description: f.tag,
+    url: `https://${f.suiname}.wal.app`,
+    sameAs: f.socials.map(s=>s.url).concat(f.links.map(l=>l.url)),
+  });
+  return `<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(titleStr)} — ${esc(f.tag)}</title>
+<meta name="description" content="${esc(f.tag)}. ${esc(f.bio).slice(0,140)}">
+<meta name="generator" content="Waloogle Builder">
+<meta name="walrus:built-with" content="waloogle-builder">
+<meta name="walrus:template" content="${esc(f.template)}">
+${extraMeta || ""}
+<meta property="og:title" content="${esc(titleStr)}">
+<meta property="og:description" content="${esc(f.tag)}">
+<script type="application/ld+json">${jsonld.replace(/</g,"\\u003c")}<\/script>
+${fontLink(f)}`;
+}
+
+function socialsHtml(f) {
+  if (!f.socials.length) return "";
+  return `<div class="socrow">` + f.socials.map(s =>
+    `<a href="${esc(s.url)}" rel="noopener">${esc(SOCIAL_NAMES[s.id] || s.id)}</a>`).join("") + `</div>`;
+}
+function linksHtml(f) {
+  return f.links.map(l => `<a class="lnk" href="${esc(l.url)}" rel="noopener">${esc(l.label)}</a>`).join("\n      ");
+}
+function footHtml(f) {
+  return `<div class="foot">on-chain at ${esc(f.suiname)}.sui · owned by its wallet · built with <a href="https://waloogle.wal.app/build.html">Waloogle Builder</a></div>`;
+}
+function avatarHtml(f, sizePx, fallbackText) {
+  const shape = tplOpt(f, "avatarShape", "circle");
+  const radius = shape === "rounded" ? "22%" : shape === "hex" ? "18%" : "50%";
+  const clip = shape === "hex" ? "clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%);" : "";
+  const mar = f.style.align === "left" ? "0 0 18px" : "0 auto 18px";
+  if (f.avatar) return `<img class="heroimg" src="${f.avatar}" alt="" style="width:${sizePx}px;max-width:100%;height:${sizePx}px;border-radius:${radius};${clip}object-fit:cover;margin:${mar};display:block;border:2px solid var(--bd);">`;
+  return `<div class="heroimg" style="width:${sizePx}px;max-width:100%;height:${sizePx}px;border-radius:${radius};${clip}margin:${mar};display:flex;align-items:center;justify-content:center;font-size:${Math.round(sizePx/2.6)}px;font-weight:900;color:#0b1016;background:linear-gradient(135deg,var(--accent),transparent);">${esc(fallbackText)}</div>`;
+}
+
+// ── Generators ───────────────────────────────────────────────────────────────
+function genProfile(f) {
+  const linkLayout = tplOpt(f, "linkLayout", "list");
+  return `<!doctype html>
+<html lang="en"><head>${pageHead(f, f.name)}<style>${sharedCss(f)}
+  body { display:flex; align-items:center; justify-content:center; padding:24px; }
+  .wrap { max-width:var(--wrap); width:100%; text-align:${f.style.align === "left" ? "left" : "center"}; }
+  .tag { color:var(--accent); font-size:15px; font-weight:700; margin-bottom:14px; }
+  .bio { color:var(--mut); font-size:14px; margin-bottom:24px; white-space:pre-wrap; }
+  nav.grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+  nav.grid .lnk { margin-bottom:0; }
+  nav.icons { display:flex; gap:9px; justify-content:${f.style.align === "left" ? "flex-start" : "center"}; flex-wrap:wrap; }
+  nav.icons .lnk { width:48px; height:48px; padding:0; display:flex; align-items:center; justify-content:center; overflow:hidden; font-size:0; margin:0; }
+  nav.icons .lnk::first-letter { font-size:18px; }
+  @media (max-width:430px){
+    body { padding:18px 16px; }
+    nav.grid { gap:8px; }
+  }
+  @media (max-width:340px){ nav.grid { grid-template-columns:1fr; } }
+</style></head><body><main class="wrap">
+  ${avatarHtml(f, 92, (f.name||"?").trim()[0]?.toUpperCase() || "?")}
+  <h1>${esc(f.name)}</h1>
+  <div class="tag">${esc(f.tag)}</div>
+  <div class="bio">${esc(f.bio)}</div>
+  ${socialsHtml(f)}
+  <nav class="${linkLayout === "grid" ? "grid" : linkLayout === "icons" ? "icons" : ""}">${linksHtml(f)}</nav>
+  ${footHtml(f)}
+</main></body></html>`;
+}
+
+function coinPriceScript(f) {
+  const hasCoin = /^0x[0-9a-fA-F]{1,64}::[A-Za-z_][A-Za-z0-9_]*::[A-Za-z_][A-Za-z0-9_]*$/.test(f.cointype);
+  if (!hasCoin) return "";
+  return [
+    '<script>',
+    '(async function(){',
+    '  var CT=' + JSON.stringify(f.cointype) + ';',
+    '  var USDC="0xdba34672e30cb065b1f93e3ab55318768fd6fef66c15942c9f7cb846e2f900e7::usdc::USDC";',
+    '  var el=document.getElementById("price"),sub=document.getElementById("price-sub");',
+    '  try{',
+    '    var md=await fetch("https://fullnode.mainnet.sui.io",{method:"POST",headers:{"Content-Type":"application/json"},',
+    '      body:JSON.stringify({jsonrpc:"2.0",id:1,method:"suix_getCoinMetadata",params:[CT]})}).then(function(r){return r.json()});',
+    '    var dec=(md.result&&typeof md.result.decimals==="number")?md.result.decimals:9;',
+    '    var q=await fetch("https://api-sui.cetus.zone/router_v3/find_routes?from="+encodeURIComponent(CT)+',
+    '      "&target="+encodeURIComponent(USDC)+"&amount="+Math.pow(10,dec)+"&by_amount_in=true&v=1999999").then(function(r){return r.json()});',
+    '    if(q&&q.code===200&&q.data&&q.data.amount_out>0){',
+    '      var usd=q.data.amount_out/1e6;',
+    '      el.textContent="$"+(usd>=0.01?usd.toFixed(4):usd.toPrecision(3));',
+    '      sub.textContent="live · best route across 28 DEXes via Cetus";',
+    '    } else { el.textContent="—"; sub.textContent="no liquidity route yet"; }',
+    '  }catch(e){ el.textContent="—"; sub.textContent="price unavailable"; }',
+    '})();',
+    '<\/script>',
+  ].join("\n");
+}
+
+function genCoin(f) {
+  const ticker = f.ticker || "COIN";
+  const hasCoin = /^0x[0-9a-fA-F]{1,64}::[A-Za-z_][A-Za-z0-9_]*::[A-Za-z_][A-Za-z0-9_]*$/.test(f.cointype);
+  const buyUrl = hasCoin ? "https://app.cetus.zone/swap?from=0x2::sui::SUI&target=" + encodeURIComponent(f.cointype) : null;
+  const priceStyle = tplOpt(f, "priceStyle", "big");
+  const showStats = tplOpt(f, "showStats", "show") === "show";
+  const chartLink = tplOpt(f, "chartLink", "hide") === "show" && f.charturl;
+  const watermark = tplOpt(f, "tickerWatermark", "show") === "show";
+  const logoMar = f.style.align === "left" ? "0 0 18px" : "0 auto 18px";
+  const logoHtml = f.avatar
+    ? `<img class="heroimg" src="${f.avatar}" alt="" style="width:96px;max-width:100%;height:96px;border-radius:50%;object-fit:cover;margin:${logoMar};display:block;border:2px solid var(--bd);">`
+    : `<div class="heroimg" style="width:96px;max-width:100%;height:96px;border-radius:50%;margin:${logoMar};display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;color:#0b1016;background:radial-gradient(circle at 30% 30%, var(--accent), transparent 75%), conic-gradient(from 120deg, var(--accent), transparent, var(--accent));">${esc(ticker.slice(0,4))}</div>`;
+  return `<!doctype html>
+<html lang="en"><head>${pageHead(f, f.name + " (" + ticker + ")", `<meta name="sui:coin-type" content="${esc(f.cointype)}">`)}<style>${sharedCss(f)}
+  body { display:flex; align-items:center; justify-content:center; padding:24px; }
+  .wrap { max-width:var(--wrap); width:100%; text-align:${f.style.align === "left" ? "left" : "center"}; position:relative; }
+  .watermark { position:fixed; right:0; bottom:4vh; max-width:96vw; overflow:hidden; font-size:clamp(64px,18vw,220px); font-weight:900; color:var(--accent); opacity:.07; pointer-events:none; z-index:0; white-space:nowrap; }
+  .wrap > * { position:relative; z-index:1; }
+  .ticker { color:var(--accent); font-size:16px; font-weight:800; letter-spacing:.12em; margin-bottom:12px; }
+  .tag { color:var(--mut); font-size:15px; margin-bottom:20px; }
+  .pricebox { padding:${priceStyle === "inline" ? "10px 0" : "18px"}; margin-bottom:14px; ${priceStyle === "inline" ? "border:none;background:transparent;" : ""} ${priceStyle === "tape" ? "border-radius:999px;overflow:hidden;background:linear-gradient(90deg,var(--accent),var(--card),var(--accent));" : ""} }
+  .pricebox .p { font-size:${priceStyle === "inline" ? "clamp(20px,6vw,22px)" : priceStyle === "tape" ? "clamp(24px,7vw,28px)" : "clamp(32px,10vw,42px)"}; font-weight:900; color:${priceStyle === "tape" ? "#0b1016" : "var(--accent)"}; overflow-wrap:anywhere; }
+  .pricebox .s { font-size:11px; color:var(--mut); margin-top:2px; }
+  .addr { font-family:monospace; font-size:11px; color:var(--mut); padding:9px 12px; margin:10px 0 16px; cursor:pointer; word-break:break-all; border-style:dashed; }
+  .stats { display:flex; gap:10px; margin-bottom:16px; flex-wrap:wrap; }
+  .stat { flex:1 1 120px; padding:11px; }
+  .stat .v { font-weight:800; font-size:14px; overflow-wrap:anywhere; }
+  .stat .k { font-size:10px; color:var(--mut); text-transform:uppercase; letter-spacing:.08em; }
+  .bio { color:var(--mut); font-size:14px; margin-bottom:20px; white-space:pre-wrap; text-align:left; }
+  .dyor { font-size:10px; color:var(--mut); opacity:.75; margin-top:8px; }
+  @media (max-width:430px){ body { padding:20px 16px; } }
+</style></head><body><main class="wrap">
+  ${watermark ? `<div class="watermark">$${esc(ticker)}</div>` : ""}
+  ${logoHtml}
+  <h1>${esc(f.name)}</h1>
+  <div class="ticker">$${esc(ticker)}</div>
+  <div class="tag">${esc(f.tag)}</div>
+  <div class="pricebox cardbox"><div class="p" id="price">${hasCoin ? "…" : "soon"}</div><div class="s" id="price-sub">${hasCoin ? "fetching live price" : "not deployed yet"}</div></div>
+  ${buyUrl ? `<a class="cta" href="${esc(buyUrl)}" rel="noopener">Buy $${esc(ticker)} on Cetus</a>` : `<span class="cta" style="opacity:.55;pointer-events:none;">Launching soon</span>`}
+  ${chartLink ? `<a class="lnk" href="${esc(f.charturl)}" rel="noopener">Open live chart</a>` : ""}
+  ${hasCoin ? `<div class="addr cardbox" data-copy="${esc(f.cointype)}" onclick="navigator.clipboard&&navigator.clipboard.writeText(this.dataset.copy);this.textContent='✓ copied';">${esc(f.cointype)}</div>` : ""}
+  ${(showStats && f.supply) ? `<div class="stats"><div class="stat cardbox"><div class="v">${esc(f.supply)}</div><div class="k">Total supply</div></div><div class="stat cardbox"><div class="v">Sui</div><div class="k">Network</div></div></div>` : ""}
+  <div class="bio">${esc(f.bio)}</div>
+  ${socialsHtml(f)}
+  <nav>${linksHtml(f)}</nav>
+  ${footHtml(f)}
+  <div class="dyor">Nothing here is financial advice. DYOR.</div>
+</main>
+${coinPriceScript(f)}
+</body></html>`;
+}
+
+function genProject(f) {
+  const ms = (f.milestones || "").split("\n").map(s=>s.trim()).filter(Boolean).map((m, i) => ({
+    text:m.replace(/^\[(x| )\]\s*/i, ""),
+    done:/^\[x\]\s*/i.test(m),
+    idx:i + 1,
+  }));
+  const bannerH = ({ s:150, m:230, l:340 })[tplOpt(f, "bannerHeight", "m")] || 230;
+  const msStyle = tplOpt(f, "milestoneStyle", "diamond");
+  const supportPlace = tplOpt(f, "supportPlace", "top");
+  const showProgress = tplOpt(f, "progress", "hide") === "show";
+  const pct = Math.max(0, Math.min(100, parseInt(f.progresspct || "0", 10) || 0));
+  const supportBox = (f.goal || f.wallet || showProgress) ? `<div class="section cardbox support">
+      <div class="goalrow"><div><div class="goal">${esc(f.goal || "Open")}</div><div class="goalk">Goal</div></div><div style="text-align:right;"><div class="goal">${esc(f.raised || "SUI")}</div><div class="goalk">${f.raised ? "Raised" : "Accepted"}</div></div></div>
+      ${showProgress ? `<div class="progress"><span style="width:${pct}%"></span></div><div class="goalk" style="margin-bottom:12px;">${pct}% funded</div>` : ""}
+      ${f.wallet ? `<a class="cta" data-copy="${esc(f.wallet)}" onclick="navigator.clipboard&&navigator.clipboard.writeText(this.dataset.copy);this.textContent='✓ address copied — send SUI from any wallet';return false;" href="#">Support this project — copy SUI address</a>
+      <div class="addr">${esc(f.wallet)}</div>` : ""}
+    </div>` : "";
+  return `<!doctype html>
+<html lang="en"><head>${pageHead(f, f.name)}<style>${sharedCss(f)}
+  body { padding:0 0 40px; }
+  .banner { width:100%; height:clamp(${Math.round(bannerH*0.55)}px, ${Math.round(bannerH/4.3)}vw, ${bannerH}px); object-fit:cover; display:block; }
+  .nobanner { width:100%; height:clamp(${Math.max(90, Math.round((bannerH-100)*0.6))}px, ${Math.round((bannerH-100)/4.8)}vw, ${Math.max(110, bannerH - 100)}px); background:linear-gradient(120deg, var(--accent), transparent); }
+  .wrap { max-width:var(--wrap); margin:-46px auto 0; padding:0 20px; text-align:${f.style.align === "left" ? "left" : "center"}; }
+  .headcard { padding:26px; margin-bottom:16px; }
+  .tag { color:var(--accent); font-size:15px; font-weight:700; }
+  .section { padding:20px 22px; margin-bottom:14px; }
+  .section h2 { font-size:15px; margin-bottom:10px; color:var(--accent); text-transform:uppercase; letter-spacing:.08em; }
+  .bio { color:var(--mut); font-size:14px; white-space:pre-wrap; }
+  .goalrow { display:flex; gap:10px; align-items:center; justify-content:space-between; margin-bottom:12px; }
+  .goal { font-size:24px; font-weight:900; color:var(--accent); }
+  .goalk { font-size:11px; color:var(--mut); text-transform:uppercase; letter-spacing:.08em; }
+  .progress { height:11px; border-radius:999px; background:color-mix(in srgb, var(--mut) 20%, transparent); overflow:hidden; margin:4px 0 5px; }
+  .progress span { display:block; height:100%; background:var(--accent); border-radius:999px; }
+  .addr { font-family:monospace; font-size:11px; color:var(--mut); border:1px dashed var(--bd); border-radius:9px; padding:9px 12px; cursor:pointer; word-break:break-all; margin-top:10px; }
+  .ms { list-style:none; }
+  .ms li { padding:8px 0 8px 34px; position:relative; font-size:14px; color:var(--mut); border-bottom:1px solid var(--bd); text-align:left; }
+  .ms li:last-child { border-bottom:none; }
+  .ms li::before { content:${msStyle === "numbered" ? "attr(data-n)" : msStyle === "checks" ? "attr(data-check)" : "\"◆\""}; position:absolute; left:2px; color:var(--accent); font-weight:900; }
+  .ms li.done { color:var(--ink); }
+  @media (max-width:430px){
+    .wrap { padding:0 16px; }
+    .headcard { padding:20px; }
+    .section { padding:16px 16px; }
+    .goal { font-size:21px; }
+  }
+</style></head><body>
+  ${f.banner ? `<img class="banner" src="${f.banner}" alt="">` : `<div class="nobanner"></div>`}
+  <div class="wrap">
+    <div class="headcard cardbox">
+      <h1>${esc(f.name)}</h1>
+      <div class="tag">${esc(f.tag)}</div>
+    </div>
+    ${supportPlace === "top" ? supportBox : ""}
+    <div class="section cardbox"><h2>The pitch</h2><div class="bio">${esc(f.bio)}</div></div>
+    ${ms.length ? `<div class="section cardbox"><h2>Milestones</h2><ul class="ms">${ms.map(m=>`<li class="${m.done ? "done" : ""}" data-n="${m.idx}" data-check="${m.done ? "✓" : "○"}">${esc(m.text)}</li>`).join("")}</ul></div>` : ""}
+    ${supportPlace === "bottom" ? supportBox : ""}
+    ${socialsHtml(f)}
+    <nav>${linksHtml(f)}</nav>
+    ${footHtml(f)}
+  </div>
+</body></html>`;
+}
+
+function genPortfolio(f) {
+  const gridStyle = tplOpt(f, "gridStyle", "masonry");
+  const frame = tplOpt(f, "galleryFrame", "light");
+  const items = galleryItems(f);
+  const mCols = Math.max(1, Math.min(3, items.length));      // desktop masonry columns
+  const mColsSm = Math.max(1, Math.min(2, items.length));    // mobile masonry columns
+  return `<!doctype html>
+<html lang="en"><head>${pageHead(f, f.name)}<style>${sharedCss(f)}
+  body { padding:46px 20px; }
+  .wrap { max-width:var(--wrap); margin:0 auto; text-align:${f.style.align === "left" ? "left" : "center"}; }
+  .tag { color:var(--accent); font-size:15px; font-weight:700; margin-bottom:12px; }
+  .bio { color:var(--mut); font-size:14px; margin:0 auto 26px; max-width:540px; white-space:pre-wrap; }
+  .grid { margin-bottom:24px; ${gridStyle === "masonry" ? `columns:${mColsSm}; column-gap:12px;` : gridStyle === "squares" ? "display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:12px;" : "display:grid;grid-template-columns:1fr;gap:16px;max-width:560px;margin-left:auto;margin-right:auto;"} }
+  @media (min-width:560px){ .grid.masonry { columns:${mCols}; } }
+  .piece { break-inside:avoid; margin-bottom:${gridStyle === "masonry" ? "12px" : "0"}; padding:${frame === "dark" ? "8px" : "0"}; background:${frame === "dark" ? "rgba(0,0,0,.32)" : "transparent"}; border-radius:var(--radius); }
+  .piece img { width:100%; ${gridStyle === "squares" ? "aspect-ratio:1/1;" : ""} object-fit:cover; border-radius:var(--radius); display:block; border:1px solid var(--bd); }
+  figcaption { color:var(--mut); font-size:12px; margin-top:7px; text-align:left; overflow-wrap:anywhere; }
+  nav { max-width:420px; margin:0 auto; }
+  @media (max-width:430px){ body { padding:34px 16px; } }
+</style></head><body><main class="wrap">
+  ${avatarHtml(f, 88, (f.name||"?").trim()[0]?.toUpperCase() || "?")}
+  <h1>${esc(f.name)}</h1>
+  <div class="tag">${esc(f.tag)}</div>
+  <div class="bio">${esc(f.bio)}</div>
+  ${items.length ? `<div class="grid ${gridStyle}">${items.map(g=>`<figure class="piece"><img src="${g.uri}" alt="">${g.caption ? `<figcaption>${esc(g.caption)}</figcaption>` : ""}</figure>`).join("")}</div>` : ""}
+  ${socialsHtml(f)}
+  <nav>${linksHtml(f)}</nav>
+  ${footHtml(f)}
+</main></body></html>`;
+}
+
+function genBlog(f) {
+  const posts = (f.posts || "").split("\n").map(s=>s.trim()).filter(Boolean).map((p, i) => {
+    const parts = p.split(/\s+[—-]\s+/);
+    return { title:parts[0] || ("Post " + (i + 1)), note:parts.slice(1).join(" — "), idx:i + 1 };
+  });
+  const items = galleryItems(f);
+  const postLayout = tplOpt(f, "postLayout", "stack");
+  const heroStyle = tplOpt(f, "heroStyle", "editorial");
+  const subscribeBox = tplOpt(f, "subscribeBox", "top");
+  const byline = tplOpt(f, "byline", "show") === "show";
+  const imageMode = tplOpt(f, "imageMode", "feature");
+  const subscribe = f.signup ? `<div class="subscribe cardbox"><div><b>Read the next one</b><span>${esc(f.issue || "Fresh dispatches, no algorithm required.")}</span></div><a class="cta" href="${esc(f.signup)}" rel="noopener">Subscribe / archive</a></div>` : "";
+  return `<!doctype html>
+<html lang="en"><head>${pageHead(f, f.name)}<style>${sharedCss(f)}
+  body { padding:${heroStyle === "poster" ? "0 0 42px" : "44px 20px"}; }
+  .wrap { max-width:var(--wrap); margin:0 auto; text-align:${f.style.align === "left" ? "left" : "center"}; }
+  .hero { ${heroStyle === "poster" ? "min-height:52vh;display:flex;align-items:flex-end;padding:34px 20px;margin:-44px -20px 24px;background:linear-gradient(rgba(0,0,0,.22),rgba(0,0,0,.62)),var(--hero-img),linear-gradient(135deg,var(--accent),transparent);background-size:cover;background-position:center;" : "margin-bottom:22px;"} }
+  .hero-inner { max-width:var(--wrap); width:100%; margin:0 auto; ${heroStyle === "editorial" ? "padding:28px;" : heroStyle === "minimal" ? "padding:0;" : "padding:0;"} }
+  .issue { color:var(--accent); font-size:12px; font-weight:900; text-transform:uppercase; letter-spacing:.14em; margin-bottom:10px; }
+  .tag { color:var(--mut); font-size:18px; margin:12px 0 10px; }
+  .byline { color:var(--mut); font-size:13px; margin-bottom:12px; }
+  .banner { width:100%; max-height:360px; object-fit:cover; display:block; border-radius:var(--radius); border:1px solid var(--bd); margin:0 0 22px; }
+  .bio { color:var(--mut); font-size:16px; margin-bottom:20px; white-space:pre-wrap; text-align:left; }
+  .pull { font-family:${fontOf(f).head},serif; color:var(--ink); font-size:clamp(24px,5vw,42px); line-height:1.1; padding:26px; margin:22px 0; border-left:5px solid var(--accent); text-align:left; }
+  .subscribe { display:grid; grid-template-columns:1fr auto; gap:16px; align-items:center; padding:16px; margin:18px 0; text-align:left; }
+  .subscribe span { display:block; color:var(--mut); font-size:12px; margin-top:2px; }
+  .subscribe .cta { min-width:170px; padding:12px 15px; }
+  .posts { display:${postLayout === "zine" ? "grid" : "block"}; ${postLayout === "zine" ? "grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;" : ""} margin:22px 0; }
+  .post { padding:${postLayout === "stack" ? "18px 0" : "18px"}; ${postLayout === "stack" ? "border-bottom:1px solid var(--bd);" : ""} text-align:left; transform:${postLayout === "zine" ? "rotate(var(--tilt,0deg))" : "none"}; }
+  .post:nth-child(2n) { --tilt:1.2deg; } .post:nth-child(3n) { --tilt:-1.1deg; }
+  .num { color:var(--accent); font-size:11px; font-weight:900; letter-spacing:.12em; }
+  .post h2 { font-size:22px; margin:4px 0 6px; }
+  .post p { color:var(--mut); font-size:14px; }
+  .images.strip { display:flex; gap:12px; overflow-x:auto; padding-bottom:8px; }
+  .images.scattered { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:14px; }
+  .images.feature { display:grid; gap:14px; }
+  .images figure { margin:0; text-align:left; }
+  .images img { width:100%; max-height:${imageMode === "strip" ? "170px" : "420px"}; object-fit:cover; border-radius:var(--radius); border:1px solid var(--bd); display:block; }
+  .images.strip img { width:220px; height:150px; }
+  figcaption { color:var(--mut); font-size:12px; margin-top:6px; overflow-wrap:anywhere; }
+  .post h2 { overflow-wrap:anywhere; }
+  @media (max-width:620px){
+    .subscribe { grid-template-columns:1fr; }
+    .subscribe .cta { min-width:0; }
+    .posts { grid-template-columns:1fr; }
+    .post { transform:none !important; }
+    .pull { padding:18px; margin:18px 0; }
+  }
+  @media (max-width:430px){
+    body { padding:${heroStyle === "poster" ? "0 0 32px" : "32px 16px"}; }
+    .hero-inner { padding:${heroStyle === "editorial" ? "20px" : "0"}; }
+  }
+</style></head><body style="--hero-img:${f.banner ? `url('${cssUrl(f.banner)}')` : "none"}">
+  <main class="wrap">
+    <section class="hero ${heroStyle === "editorial" ? "cardbox" : ""}"><div class="hero-inner">
+      <div class="issue">${esc(f.issue || "Freshly published")}</div>
+      <h1>${esc(f.name)}</h1>
+      <div class="tag">${esc(f.tag)}</div>
+      ${(byline && f.author) ? `<div class="byline">By ${esc(f.author)}</div>` : ""}
+    </div></section>
+    ${(f.banner && heroStyle !== "poster") ? `<img class="banner heroimg" src="${f.banner}" alt="">` : ""}
+    ${subscribeBox === "top" ? subscribe : ""}
+    <div class="bio">${esc(f.bio)}</div>
+    ${f.pullquote ? `<div class="pull cardbox">“${esc(f.pullquote)}”</div>` : ""}
+    ${posts.length ? `<section class="posts">${posts.map(p=>`<article class="post ${postLayout === "stack" ? "" : "cardbox"}"><div class="num">NOTE ${String(p.idx).padStart(2,"0")}</div><h2>${esc(p.title)}</h2>${p.note ? `<p>${esc(p.note)}</p>` : ""}</article>`).join("")}</section>` : ""}
+    ${items.length ? `<div class="images ${imageMode}">${items.map(g=>`<figure><img src="${g.uri}" alt="">${g.caption ? `<figcaption>${esc(g.caption)}</figcaption>` : ""}</figure>`).join("")}</div>` : ""}
+    ${subscribeBox === "bottom" ? subscribe : ""}
+    ${socialsHtml(f)}
+    <nav>${linksHtml(f)}</nav>
+    ${footHtml(f)}
+  </main>
+</body></html>`;
+}
+
+const GENERATORS = { profile: genProfile, coin: genCoin, project: genProject, portfolio: genPortfolio, blog: genBlog };
+function generatePage(f) {
+  if (f.template === "custom") {
+    return (f.customHtml || customHtml || "").trim()
+      || "<!doctype html><html><head><meta charset=\"utf-8\"><title>Your page</title></head><body style=\"font-family:system-ui,sans-serif;background:#0a1420;color:#e8f4f8;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0\"><p style=\"opacity:.55\">Paste or upload your HTML to see it here.</p></body></html>";
+  }
+  const tplId = TEMPLATES[f.template] ? f.template : "profile";
+  f = {
+    links:[], socials:[], gallery:[],
+    ...f,
+    template:tplId,
+    style:styleWithDefaults(tplId, f.style || {}),
+  };
+  return (GENERATORS[tplId] || genProfile)(f);
+}
+
+// ── llms.txt (agent spec) ────────────────────────────────────────────────────
+// Pure + deterministic. Plain text (served as text/plain, never rendered as HTML,
+// so no escaping needed). Published as a /llms.txt companion resource so the page
+// is born agent-ready — AI agents crawling Walrus get a clean, structured spec.
+function generateLlms(f) {
+  const name = (f.name || f.suiname || "Untitled").trim();
+  const tag  = (f.tag  || "").trim();
+  const bio  = (f.bio  || "").trim();
+  const L = [];
+  L.push("# " + name);
+  if (tag) L.push("> " + tag);
+  L.push("");
+  if (bio) { L.push(bio); L.push(""); }
+
+  const links   = (f.links   || []).filter(l => l && l.label && l.url);
+  const socials = (f.socials || []).filter(s => s && s.url);
+  if (links.length || socials.length) {
+    L.push("## Links");
+    for (const l of links)   L.push("- " + l.label + ": " + l.url);
+    for (const s of socials) L.push("- " + ((typeof SOCIAL_NAMES !== "undefined" && SOCIAL_NAMES[s.id]) || s.id) + ": " + s.url);
+    L.push("");
+  }
+
+  const facts = [];
+  if (f.template === "coin") {
+    if (f.ticker)   facts.push("Ticker: $" + String(f.ticker).toUpperCase());
+    if (f.cointype) facts.push("Coin type: " + f.cointype);
+    if (f.supply)   facts.push("Total supply: " + f.supply);
+  } else if (f.template === "project") {
+    if (f.goal)   facts.push("Funding goal: " + f.goal);
+    if (f.wallet) facts.push("Support (SUI) address: " + f.wallet);
+  }
+  if (facts.length) { L.push("## Details"); for (const x of facts) L.push("- " + x); L.push(""); }
+
+  L.push("## About this page");
+  L.push("This is a Walrus Site owned on-chain by its Sui wallet" + (f.suiname ? (", live at https://" + f.suiname + ".wal.app") : "") + ".");
+  L.push("Published with Waloogle Builder (https://waloogle.wal.app/build.html) and born indexed in Waloogle, the search engine for the Walrus web.");
+  L.push("");
+  return L.join("\n");
+}
+
+// ── Live preview ─────────────────────────────────────────────────────────────
+const DEMO = {
+  profile:   { name:"Ada of Sui", tag:"Move developer · Walrus believer", bio:"This is your live preview — start typing on the left.", links:[{label:"GitHub",url:"#"},{label:"X / Twitter",url:"#"}] },
+  coin:      { name:"Freaky Coin", tag:"The most absurd coin on Sui", bio:"This is your live preview — start typing on the left.", ticker:"FREAKY", supply:"1,000,000,000", links:[{label:"Chart",url:"#"}] },
+  project:   { name:"The Walrus Atlas", tag:"Mapping every byte of the decentralised web", bio:"This is your live preview — start typing on the left.", goal:"5,000 SUI", milestones:"Prototype — done\nBeta — Q3\nMainnet — Q4", links:[] },
+  portfolio: { name:"Ada Lovelace", tag:"Generative artist · NFT creator", bio:"This is your live preview — start typing on the left.", links:[{label:"Foundation",url:"#"}] },
+  blog:      { name:"The Walrus Dispatch", tag:"Small notes from the decentralised web", author:"Ada of Sui", issue:"Issue 001", bio:"This is your live preview — start typing on the left.", pullquote:"The weird web should still be easy to publish.", posts:"Builder log — what shipped this week\nReading list — three links worth your time", signup:"#", links:[] },
+};
+function refreshPreview() {
+  let f = getFields();
+  if (f.template === "custom") {
+    document.getElementById("preview").srcdoc = generatePage(f);
+    document.getElementById("preview-url").textContent = (f.suiname || "yourname") + ".wal.app";
+    return;
+  }
+  if (!f.name && !f.tag && !f.bio) f = { ...f, ...DEMO[f.template] };
+  f.suiname = f.suiname || "yourname";
+  document.getElementById("preview").srcdoc = generatePage(f);
+  document.getElementById("preview-url").textContent = f.suiname + ".wal.app";
+}
+
+// ── Name availability + quote ────────────────────────────────────────────────
+async function checkName() {
+  const raw = document.getElementById("f-suiname").value.trim().toLowerCase();
+  const st = document.getElementById("name-status");
+  nameOk = false; currentQuote = null;
+  document.getElementById("quote-box").style.display = "none";
+  updatePublishBtn();
+  if (!raw) { st.textContent = ""; return; }
+  if (!/^[a-z0-9-]{3,63}$/.test(raw) || raw.startsWith("-") || raw.endsWith("-")) {
+    st.className = "name-status bad"; st.textContent = "Letters, numbers and hyphens only (3–63 chars)."; return;
+  }
+  const domain = raw + ".sui";
+  st.className = "name-status checking"; st.textContent = "Checking " + domain + "…";
+  try {
+    const available = await checkout.checkAvailability(suinsClient, domain);
+    if (document.getElementById("f-suiname").value.trim().toLowerCase() !== raw) return; // stale
+    if (!available) { st.className = "name-status bad"; st.textContent = domain + " is taken — try another."; return; }
+    const q = await checkout.quote(suinsClient, domain, 1);
+    if (document.getElementById("f-suiname").value.trim().toLowerCase() !== raw) return;
+    currentQuote = q; nameOk = true;
+    st.className = "name-status ok"; st.textContent = "✓ " + domain + " is available";
+    document.getElementById("q-name").textContent  = "$" + q.nameUsd.toFixed(0);
+    document.getElementById("q-fee").textContent   = "$" + q.feeUsd.toFixed(0);
+    document.getElementById("q-total").textContent = "$" + q.totalUsd.toFixed(0);
+    document.getElementById("q-sui").textContent   = q.totalSui.toFixed(2) + " SUI @ $" + q.suiUsd.toFixed(3);
+    document.getElementById("quote-box").style.display = "block";
+  } catch (e) {
+    st.className = "name-status bad"; st.textContent = "Could not check name: " + (e.message || e);
+  }
+  updatePublishBtn();
+  refreshPreview();
+}
+
+function requiredOk(f) {
+  if (f.template === "custom") {
+    return !!(customHtml.trim() && (f.name || "").trim() && (f.tag || "").trim());
+  }
+  for (const fd of TEMPLATES[f.template].fields) {
+    if (fd.req && !(f[fd.k] || "").trim()) return false;
+  }
+  return true;
+}
+function updatePublishBtn() {
+  const f = getFields();
+  const sizeOk = new TextEncoder().encode(generatePage(f)).length <= MAX_PAGE_BYTES;
+  const quoteBox = document.getElementById("quote-box");
+  const publishBtn = document.getElementById("publish-btn");
+  const checkoutTitle = document.getElementById("checkout-title");
+  const checkoutStep = document.getElementById("checkout-step-num");
+  const checkoutHelp = document.getElementById("checkout-help");
+  if (editMode) {
+    checkoutTitle.textContent = "Update";
+    checkoutStep.textContent = "2";
+    publishBtn.textContent = "Pay $3 & update";
+    checkoutHelp.textContent = "One wallet approval: pay the $3 edit fee and replace /index.html on the Site object your wallet already owns. Your .sui name keeps pointing at this same object.";
+    if (editQuote) {
+      document.getElementById("q-name").textContent = "$0";
+      document.getElementById("q-fee-label").textContent = "Edit/update fee";
+      document.getElementById("q-fee").textContent = "$" + editQuote.feeUsd.toFixed(0);
+      document.getElementById("q-total").textContent = "$" + editQuote.feeUsd.toFixed(0);
+      document.getElementById("q-sui").textContent = editQuote.feeSui.toFixed(3) + " SUI @ $" + editQuote.suiUsd.toFixed(3);
+      quoteBox.style.display = "block";
+    }
+    publishBtn.disabled = !(address && editOwnerOk && editQuote && requiredOk(f) && sizeOk);
+  } else {
+    checkoutTitle.textContent = "Publish";
+    checkoutStep.textContent = "4";
+    publishBtn.textContent = "Publish my page";
+    checkoutHelp.textContent = "Two wallet approvals: one to register your name, pay, and mint your site object — one to point your name at it. Your wallet owns both. We store your page's content on Walrus for you (you can verify the content hash on-chain).";
+    document.getElementById("q-fee-label").textContent = "Publish + 1 yr storage + indexing";
+    if (!currentQuote) quoteBox.style.display = "none";
+    publishBtn.disabled = !(address && nameOk && currentQuote && requiredOk(f) && sizeOk);
+  }
+}
+
+// ── Wallet (wallet-standard; survives late injection) ────────────────────────
+const _walletRegistry = new Map();
+function _isValidSuiWallet(w) {
+  if (!w?.features?.["standard:connect"]) return false;
+  return !!(w.features["sui:signAndExecuteTransaction"] || w.features["sui:signAndExecuteTransactionBlock"]);
+}
+function _registerWallet(w) {
+  if (!_isValidSuiWallet(w)) return;
+  const key = w.name ?? Object.keys(w.features).join(",");
+  if (!_walletRegistry.has(key)) _walletRegistry.set(key, w);
+}
+window.addEventListener("wallet-standard:register-wallet", e => _registerWallet(e.detail?.wallet));
+function _announceAppReady() {
+  try {
+    window.dispatchEvent(new CustomEvent("wallet-standard:app-ready", {
+      detail: { register: (...ws) => ws.forEach(_registerWallet) },
+    }));
+  } catch {}
+}
+function _scanWindowGlobals() {
+  [
+    window.slush, window.Slush,
+    window.nightly?.sui, window.nightly,
+    window.suiWallet, window.SuiWallet,
+    window.suiet, window.martian,
+  ].filter(Boolean).forEach(_registerWallet);
+}
+_announceAppReady();
+_scanWindowGlobals();
+[300, 800, 1500, 3000].forEach(ms => setTimeout(() => { _announceAppReady(); _scanWindowGlobals(); }, ms));
+
+function openWalletModal() {
+  _announceAppReady();
+  _scanWindowGlobals();
+  const body = document.getElementById("modal-body");
+  body.innerHTML = "";
+  const wallets = Array.from(_walletRegistry.values());
+  if (!wallets.length) {
+    body.innerHTML = `<p class="muted-sm" style="margin-top:12px;">No Sui wallet detected. Install
+      <a href="https://chromewebstore.google.com/detail/slush-%E2%80%94-a-sui-wallet/opcgpfmipidbgpenhmajoajpbobppdil" target="_blank" rel="noopener">Slush</a>
+      and reload this page.</p>`;
+  }
+  wallets.forEach(w => {
+    const b = document.createElement("button");
+    b.className = "wallet-btn";
+    b.innerHTML = (w.icon ? `<img src="${w.icon}" width="22" height="22" style="border-radius:6px;">` : "🔗") + `<span>${esc(w.name)}</span>`;
+    b.onclick = () => connectWallet(w);
+    body.appendChild(b);
+  });
+  document.getElementById("modal-bg").classList.add("show");
+}
+function closeWalletModal(){ document.getElementById("modal-bg").classList.remove("show"); }
+
+async function connectWallet(w) {
+  try {
+    const res = await w.features["standard:connect"].connect();
+    const acct = res.accounts?.[0] ?? w.accounts?.[0];
+    if (!acct) throw new Error("No account returned");
+    wallet = w; address = acct.address;
+    document.getElementById("connect-btn").textContent = "🟢 " + address.slice(0,8) + "…" + address.slice(-6);
+    closeWalletModal();
+    updatePublishBtn();
+  } catch (e) { toast("Connect failed: " + (e.message || e), "error"); }
+}
+
+async function signAndExecute(tx) {
+  const newFeat = wallet.features["sui:signAndExecuteTransaction"];
+  const legacy  = wallet.features["sui:signAndExecuteTransactionBlock"];
+  // Resolve intents (e.g. SuiNS CoinWithBalance) against the RPC client BEFORE
+  // handing to the wallet — wallets serialize without a client and would throw.
+  const resolved = Transaction.from(await tx.build({ client }));
+  let result;
+  if (newFeat) {
+    result = await newFeat.signAndExecuteTransaction({
+      transaction: resolved, account: wallet.accounts[0], chain: `sui:${NETWORK}`,
+      options: { showEffects: true, showObjectChanges: true },
+    });
+  } else if (legacy) {
+    const bytes = await resolved.build({ client });
+    result = await legacy.signAndExecuteTransactionBlock({
+      transactionBlock: bytes, account: wallet.accounts[0], chain: `sui:${NETWORK}`,
+      options: { showEffects: true, showObjectChanges: true },
+    });
+  } else throw new Error("Wallet cannot sign transactions.");
+  // NEVER trust the wallet's response shape (Slush returns BCS-encoded effects).
+  // Confirm via RPC using the digest — the one field every wallet returns.
+  const digest = result?.digest;
+  if (!digest) throw new Error("Wallet returned no transaction digest.");
+  const confirmed = await waitForTx(digest);
+  const st = confirmed?.effects?.status;
+  if (!st || st.status !== "success") throw new Error("On-chain failure (digest " + digest + "): " + (st?.error || "unknown"));
+  confirmed.digest = digest;
+  return confirmed;
+}
+
+async function waitForTx(digest, tries = 12) {
+  for (let i = 0; i < tries; i++) {
+    try {
+      return await client.jsonRpc.getTransactionBlock({
+        digest, options: { showEffects: true, showObjectChanges: true },
+      });
+    } catch { await new Promise(r => setTimeout(r, 1500)); }
+  }
+  throw new Error("Could not confirm tx " + digest + " — check it in your wallet/explorer.");
+}
+
+function findCreated(result, typeIncludes) {
+  const changes = result?.objectChanges;
+  if (!Array.isArray(changes)) return null;
+  const hit = changes.find(c => c.type === "created" && (c.objectType || "").includes(typeIncludes));
+  return hit?.objectId ?? null;
+}
+
+function submitBuilder() {
+  return editMode ? updateExistingSite() : publish();
+}
+
+async function updateExistingSite() {
+  const f = getFields();
+  if (!requiredOk(f)) { toast("Paste your updated HTML and fill in title + description.", "error"); return; }
+  if (!editOwnerOk) { toast("Verify ownership first.", "error"); return; }
+  const btn = document.getElementById("publish-btn");
+  btn.disabled = true;
+  document.getElementById("status-log").textContent = "";
+
+  try {
+    const q = await ensureEditQuote();
+    log("⚙ preparing your updated page…");
+    const html = generatePage(f);
+    const bytes = new TextEncoder().encode(html);
+    if (bytes.length > MAX_PAGE_BYTES) throw new Error("Page too large — shrink or remove images.");
+    log("⚙ computing content id (this stays in your browser)…");
+    const { blobId } = await computeBlobId(bytes);
+    log("  blob id: " + blobId);
+
+    log("⚙ building transaction — $3 edit fee + resource update…");
+    const { tx } = checkout.buildEditTx({
+      sender: address,
+      siteObjectId: editSiteObjectId,
+      newResource: { path:"/index.html", blobId, bytes, contentType:"text/html; charset=utf-8" },
+      feeMist: q.feeMist,
+    });
+    tx.setGasBudget(90_000_000);
+    log("✍ approve in your wallet…");
+    const res = await signAndExecute(tx);
+    const digest = res.digest;
+    log("✓ update confirmed — tx " + digest.slice(0, 12) + "…");
+
+    log("⚙ sending updated page to Walrus storage…");
+    const r = await fetch(EDIT_FULFILL_URL, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        digest, siteObjectId: editSiteObjectId, sender: address,
+        domain: editDomain || null, blobId, epochs: STORAGE_EPOCHS,
+        content_b64: toBase64(bytes),
+      }),
+    });
+    if (!r.ok) {
+      let reason = "storage queue responded " + r.status;
+      try { reason = (await r.json()).reason || reason; } catch {}
+      throw new Error(reason);
+    }
+    log("✓ storage queued — live within ~2 minutes");
+    window._siteObjectId = editSiteObjectId;
+
+    const link = editDomain
+      ? `https://${esc(editDomain.replace(/\.sui$/, ""))}.wal.app`
+      : `https://suiscan.xyz/mainnet/object/${esc(editSiteObjectId)}`;
+    document.getElementById("success-links").innerHTML =
+      `Updated site: <a href="${link}" target="_blank" rel="noopener">${link}</a><br>` +
+      `Site object: <code style="font-size:11px;">${esc(editSiteObjectId)}</code><br>` +
+      `Find it in Waloogle: <a href="/index.html?q=${encodeURIComponent(f.name)}">search Waloogle</a>`;
+    document.getElementById("success-card").style.display = "block";
+    document.getElementById("success-card").scrollIntoView({ behavior: "smooth" });
+    toast("Update queued.");
+  } catch (e) {
+    console.error(e);
+    log("✗ " + (e.message || e));
+    toast((e.message || "Something went wrong").slice(0, 140), "error");
+  } finally {
+    btn.disabled = false;
+    updatePublishBtn();
+  }
+}
+
+// ── Publish ──────────────────────────────────────────────────────────────────
+async function publish() {
+  const f = getFields();
+  if (!requiredOk(f)) { toast("Fill in the required fields first.", "error"); return; }
+  if (!nameOk || !currentQuote) { toast("Pick an available .sui name first.", "error"); return; }
+  const btn = document.getElementById("publish-btn");
+  btn.disabled = true;
+  document.getElementById("status-log").textContent = "";
+  const domain = f.suiname + ".sui";
+
+  try {
+    // 1. Generate content + compute its Walrus blob id locally
+    log("⚙ generating your page…");
+    const html = generatePage(f);
+    const bytes = new TextEncoder().encode(html);
+    if (bytes.length > MAX_PAGE_BYTES) throw new Error("Page too large — shrink or remove images.");
+    log("⚙ computing content id (this stays in your browser)…");
+    const { blobId } = await computeBlobId(bytes);
+    log("  blob id: " + blobId);
+
+    // 1b. Agent-readiness: generate an llms.txt companion + its blob id (same PTB, no extra approval)
+    const llmsBytes = new TextEncoder().encode(generateLlms(f));
+    const { blobId: llmsBlobId } = await computeBlobId(llmsBytes);
+
+    // 2. Build + sign the checkout PTB
+    log("⚙ building transaction — name + payment + your site object…");
+    const { tx } = await checkout.buildCheckoutTx({
+      suinsClient, domain, years: 1, sender: address,
+      siteName: f.name, description: f.tag, link: null,
+      resources: [
+        { path: "/index.html", blobId, bytes, contentType: "text/html; charset=utf-8" },
+        { path: "/llms.txt", blobId: llmsBlobId, bytes: llmsBytes, contentType: "text/plain; charset=utf-8" },
+      ],
+      feeMist: currentQuote.feeMist, nameMaxMist: currentQuote.nameMaxMist,
+    });
+    tx.setGasBudget(250_000_000);
+    log("✍ approve in your wallet (1 of 2)…");
+    const res1 = await signAndExecute(tx);
+    const digest1 = res1.digest;
+    log("✓ paid + minted — tx " + digest1.slice(0, 12) + "…");
+
+    const siteObjectId = findCreated(res1, "::site::Site");
+    const nftId = findCreated(res1, "::suins_registration::SuinsRegistration");
+    window._siteObjectId = siteObjectId;
+    if (!siteObjectId || !nftId) throw new Error("Could not locate created objects in tx effects (digest " + digest1 + ") — contact us with this digest, your payment is safe.");
+
+    // 3. Point the name at the site (the field wal.app resolves)
+    log("⚙ pointing " + domain + " at your site…");
+    const tx2 = new Transaction();
+    tx2.setSender(address);
+    checkout.addSetWalrusSiteId(tx2, { suinsClient, nftId, siteObjectId });
+    tx2.setGasBudget(20_000_000);
+    log("✍ approve in your wallet (2 of 2)…");
+    await signAndExecute(tx2);
+    log("✓ name connected");
+
+    // 4. Hand content to fulfilment (we pay the Walrus storage in WAL for you)
+    log("⚙ sending your page to Walrus storage…");
+    try {
+      const r = await fetch(FULFILL_URL, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          digest: digest1, siteObjectId, nftId, domain,
+          blobId, epochs: STORAGE_EPOCHS,
+          content_b64: toBase64(bytes),
+          extra: [{ path: "/llms.txt", blobId: llmsBlobId, content_b64: toBase64(llmsBytes) }],
+        }),
+      });
+      if (r.ok) log("✓ storage queued — live within ~2 minutes");
+      else log("⚠ storage queue responded " + r.status + " — our monitor will retry automatically");
+    } catch {
+      log("⚠ storage queue unreachable — our monitor picks up paid publishes automatically");
+    }
+
+    // 5. Done
+    document.getElementById("success-links").innerHTML =
+      `Your page: <a href="https://${esc(f.suiname)}.wal.app" target="_blank" rel="noopener">https://${esc(f.suiname)}.wal.app</a><br>` +
+      `Your name: <b>${esc(domain)}</b> · your site object: <code style="font-size:11px;">${esc(siteObjectId)}</code><br>` +
+      `Find yourself: <a href="/index.html?q=${encodeURIComponent(f.name)}" >search Waloogle</a>`;
+    document.getElementById("success-card").style.display = "block";
+    document.getElementById("success-card").scrollIntoView({ behavior: "smooth" });
+    toast("Published! 🎉");
+  } catch (e) {
+    console.error(e);
+    log("✗ " + (e.message || e));
+    toast((e.message || "Something went wrong").slice(0, 140), "error");
+  } finally {
+    btn.disabled = false;
+    updatePublishBtn();
+  }
+}
+
+// ── Wire-up ──────────────────────────────────────────────────────────────────
+document.getElementById("f-suiname").addEventListener("input", () => {
+  refreshPreview();
+  clearTimeout(checkTimer);
+  checkTimer = setTimeout(checkName, 600);
+});
+renderTemplatePicker();
+selectTemplate("profile");
+</script>
+</body>
+</html>

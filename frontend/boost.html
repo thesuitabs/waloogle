@@ -1,0 +1,1676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Get Listed & Boost — Waloogle</title>
+<meta name="description" content="Submit your Walrus site to Waloogle or boost your listing to appear at the top of search results.">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; min-width: 0; }
+:root {
+  --bg:#04111f; --surface:#081e30; --surface2:#0d2a40;
+  --border:rgba(140,236,238,.15); --teal:#11b8bf; --aqua:#8cecee;
+  --gold:#ffd239; --coral:#ff6d61; --text:#e8f4f8; --muted:#7a9aaa;
+  --radius:8px; --green:#18a87b;
+}
+html { overflow-x:hidden; }
+body { font-family:Inter,ui-sans-serif,system-ui,sans-serif; background:var(--bg); color:var(--text); min-height:100vh; line-height:1.7; overflow-x:hidden; -webkit-text-size-adjust:100%; }
+img, svg, video, canvas { max-width:100%; height:auto; }
+a { color:var(--aqua); }
+a:hover { color:var(--gold); }
+.header { display:flex; align-items:center; justify-content:space-between; padding:14px 28px; border-bottom:1px solid var(--border); }
+.logo { font-size:20px; font-weight:800; color:var(--text); text-decoration:none; display:flex; align-items:center; gap:8px; }
+.logo-dot { width:10px; height:10px; background:linear-gradient(135deg,var(--teal),var(--gold)); border-radius:50%; }
+.main { max-width:680px; margin:0 auto; padding:48px 24px 80px; }
+h1 { font-size:34px; font-weight:900; margin-bottom:6px; }
+.sub { color:var(--muted); font-size:15px; margin-bottom:40px; }
+.tabs { display:flex; gap:0; border-bottom:1px solid var(--border); margin-bottom:32px; }
+.tab { padding:10px 20px; font-size:14px; font-weight:600; cursor:pointer; color:var(--muted); border-bottom:2px solid transparent; margin-bottom:-1px; transition:all .15s; }
+.tab.active { color:var(--teal); border-bottom-color:var(--teal); }
+.tab-content { display:none; }
+.tab-content.active { display:block; }
+
+/* Cards */
+.card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:24px; margin-bottom:16px; }
+.step-num { display:inline-flex; align-items:center; justify-content:center; width:26px; height:26px; background:var(--teal); color:var(--bg); border-radius:50%; font-size:12px; font-weight:900; margin-bottom:12px; }
+h2 { font-size:17px; font-weight:700; margin-bottom:6px; }
+h3 { font-size:14px; font-weight:700; color:var(--aqua); margin:14px 0 5px; }
+p { color:var(--muted); font-size:14px; margin-bottom:10px; }
+p:last-child { margin-bottom:0; }
+code { background:var(--surface2); padding:2px 6px; border-radius:4px; font-size:12px; color:var(--aqua); font-family:monospace; word-break:break-all; }
+
+/* Boost form */
+.boost-card { background:var(--surface); border:1px solid rgba(255,210,57,.25); border-radius:12px; padding:28px; }
+label { display:block; font-size:13px; font-weight:600; color:var(--text); margin-bottom:6px; margin-top:16px; }
+label:first-of-type { margin-top:0; }
+input[type=text] {
+  width:100%; padding:11px 14px; background:var(--surface2);
+  border:1px solid var(--border); border-radius:8px; color:var(--text);
+  font-size:14px; outline:none; transition:border-color .2s;
+}
+input[type=text]:focus { border-color:var(--teal); }
+input[type=text]::placeholder { color:var(--muted); }
+textarea {
+  width:100%; padding:11px 14px; background:var(--surface2);
+  border:1px solid var(--border); border-radius:8px; color:var(--text);
+  font-size:14px; outline:none; transition:border-color .2s;
+  resize:vertical; min-height:72px; line-height:1.6;
+  font-family:inherit;
+}
+textarea:focus { border-color:var(--teal); }
+textarea::placeholder { color:var(--muted); }
+.char-counter { font-size:11px; color:var(--muted); text-align:right; margin-top:4px; }
+.char-counter.near-limit { color:var(--gold); }
+.char-counter.at-limit { color:var(--coral); }
+
+.epoch-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:6px; }
+.epoch-btn {
+  padding:12px 6px; background:var(--surface2); border:1px solid var(--border);
+  border-radius:8px; cursor:pointer; text-align:center; transition:all .15s;
+}
+.epoch-btn:hover { border-color:var(--teal); }
+.epoch-btn.selected { border-color:var(--gold); background:rgba(255,210,57,.08); }
+.epoch-btn strong { display:block; color:var(--gold); font-size:16px; }
+.epoch-btn-featured {
+  border-color: rgba(255,210,57,.5);
+  background: rgba(255,210,57,.06);
+  position: relative;
+}
+.epoch-btn-featured.selected { border-color: var(--gold); background: rgba(255,210,57,.12); }
+.epoch-btn span { font-size:11px; color:var(--muted); }
+.epoch-btn small { display:block; font-size:10px; color:var(--muted); margin-top:2px; }
+
+.cost-display { background:var(--surface2); border-radius:8px; padding:12px 16px; margin:16px 0; font-size:14px; }
+.cost-display strong { color:var(--gold); }
+
+/* Buttons */
+.btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:12px 22px; border-radius:8px; font-size:14px; font-weight:700; cursor:pointer; border:none; transition:all .15s; width:100%; }
+.btn-wallet { background:var(--surface2); color:var(--aqua); border:1px solid var(--border); }
+.btn-wallet:hover { border-color:var(--teal); background:var(--surface); }
+.btn-pay { background:linear-gradient(135deg,var(--gold),var(--coral)); color:#03131f; }
+.btn-pay:hover { opacity:.9; transform:translateY(-1px); }
+.btn-pay:disabled { opacity:.4; cursor:not-allowed; transform:none; }
+.btn-tg { background:var(--teal); color:var(--bg); }
+.btn-tg:hover { background:var(--aqua); }
+
+/* Status */
+.wallet-status { display:flex; align-items:center; gap:8px; font-size:13px; color:var(--muted); margin-bottom:20px; }
+.dot { width:8px; height:8px; border-radius:50%; background:var(--muted); flex-shrink:0; }
+.dot.connected { background:var(--green); }
+
+.toast {
+  position:fixed; bottom:24px; left:50%; transform:translateX(-50%);
+  background:var(--surface2); border:1px solid var(--border); border-radius:8px;
+  padding:12px 20px; font-size:13px; z-index:100; max-width:400px;
+  display:none; animation:fadeIn .2s ease;
+}
+.toast.show { display:block; }
+.toast.success { border-color:var(--green); color:var(--green); }
+.toast.error { border-color:var(--coral); color:var(--coral); }
+@keyframes fadeIn { from { opacity:0; transform:translateX(-50%) translateY(8px); } to { opacity:1; transform:translateX(-50%) translateY(0); } }
+
+footer { text-align:center; padding:24px; border-top:1px solid var(--border); font-size:12px; color:var(--muted); }
+@media(max-width:500px) { .epoch-grid { grid-template-columns:1fr 1fr; } }
+
+/* ── Wallet picker modal ──────────────────────────────────────────────────── */
+.wallet-modal-backdrop {
+  display:none; position:fixed; inset:0; background:rgba(0,0,0,.65);
+  backdrop-filter:blur(4px); z-index:200; align-items:center; justify-content:center;
+  padding:16px;
+}
+.wallet-modal-backdrop.open { display:flex; }
+.wallet-modal {
+  background:var(--surface); border:1px solid var(--border); border-radius:16px;
+  padding:24px; width:100%; max-width:400px; max-height:90vh; overflow-y:auto;
+  animation:modalIn .18s ease;
+}
+@keyframes modalIn { from { opacity:0; transform:scale(.95) translateY(8px); } to { opacity:1; transform:none; } }
+.wallet-modal h3 { font-size:16px; font-weight:800; color:var(--text); margin-bottom:4px; }
+.wallet-modal .modal-sub { font-size:13px; color:var(--muted); margin-bottom:20px; }
+.wallet-option {
+  display:flex; align-items:center; gap:12px; padding:12px 14px;
+  background:var(--surface2); border:1px solid var(--border); border-radius:10px;
+  cursor:pointer; margin-bottom:8px; transition:all .15s; width:100%; text-align:left;
+}
+.wallet-option:hover { border-color:var(--teal); background:rgba(17,184,191,.06); }
+.wallet-option.detected { border-color:rgba(17,184,191,.35); }
+.wallet-option .w-icon { width:34px; height:34px; border-radius:8px; object-fit:contain; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:20px; background:var(--surface); }
+.wallet-option .w-info { flex:1; min-width:0; }
+.wallet-option .w-name { font-size:14px; font-weight:700; color:var(--text); }
+.wallet-option .w-status { font-size:11px; color:var(--muted); margin-top:1px; }
+.wallet-option .w-badge { font-size:10px; font-weight:800; padding:2px 7px; border-radius:4px; background:rgba(17,184,191,.15); color:var(--teal); }
+.wallet-option.install-link .w-name { color:var(--muted); }
+.wallet-option.install-link:hover .w-name { color:var(--aqua); }
+.modal-section-label { font-size:10px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin:16px 0 8px; }
+.modal-divider { border:none; border-top:1px solid var(--border); margin:16px 0; }
+.modal-close { display:flex; width:100%; align-items:center; justify-content:center; margin-top:12px; padding:10px; border-radius:8px; background:none; border:1px solid var(--border); color:var(--muted); cursor:pointer; font-size:13px; font-weight:600; }
+.modal-close:hover { border-color:var(--coral); color:var(--coral); }
+
+/* Mobile deep link section */
+.mobile-wallet-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.mobile-wallet-btn {
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:6px; padding:14px 8px; background:var(--surface2); border:1px solid var(--border);
+  border-radius:10px; cursor:pointer; text-decoration:none; transition:all .15s;
+  text-align:center;
+}
+.mobile-wallet-btn:hover { border-color:var(--teal); color:var(--aqua); }
+.mobile-wallet-btn .mwb-icon { font-size:24px; }
+.mobile-wallet-btn .mwb-name { font-size:12px; font-weight:700; color:var(--text); }
+.mobile-wallet-btn .mwb-sub { font-size:10px; color:var(--muted); }
+
+/* Step indicator */
+.step-pill {
+  padding:6px 14px; border-radius:20px; font-size:12px; font-weight:700;
+  background:var(--surface2); color:var(--muted); border:1px solid var(--border);
+  white-space:nowrap; transition:all .2s;
+}
+.step-pill.active { background:rgba(17,184,191,.15); color:var(--teal); border-color:rgba(17,184,191,.4); }
+.step-pill.done { background:rgba(24,168,123,.12); color:var(--green); border-color:rgba(24,168,123,.3); }
+.step-connector { flex:1; height:1px; background:var(--border); margin:0 4px; }
+
+/* Locked form sections */
+.form-step-locked { opacity:.45; pointer-events:none; transition:opacity .25s; }
+.form-step-locked.unlocked { opacity:1; pointer-events:auto; }
+
+/* Connecting spinner */
+.btn-connecting { opacity:.7; cursor:wait !important; }
+@keyframes spin { to { transform:rotate(360deg); } }
+.spinner { display:inline-block; width:12px; height:12px; border:2px solid currentColor; border-top-color:transparent; border-radius:50%; animation:spin .7s linear infinite; }
+
+/* Network warning banner */
+.network-warn { display:none; align-items:center; gap:10px; padding:10px 14px; border-radius:8px; background:rgba(255,109,97,.08); border:1px solid rgba(255,109,97,.3); color:var(--coral); font-size:13px; margin-bottom:14px; }
+.network-warn.visible { display:flex; }
+
+/* ── Admin analytics modal ───────────────────────────────────────────────── */
+.admin-modal-backdrop {
+  display:none; position:fixed; inset:0; background:rgba(2,10,18,.88);
+  backdrop-filter:blur(6px); z-index:300; align-items:flex-start; justify-content:center;
+  padding:0; overflow-y:auto;
+}
+.admin-modal-backdrop.open { display:flex; }
+.admin-modal {
+  background:var(--bg); border:1px solid rgba(140,236,238,.2); border-radius:0;
+  width:100%; min-height:100vh; padding:0; animation:modalIn .18s ease;
+}
+.admin-header {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:16px 28px; border-bottom:1px solid var(--border);
+  position:sticky; top:0; background:var(--bg); z-index:10;
+}
+.admin-title { font-size:16px; font-weight:800; color:var(--text); display:flex; align-items:center; gap:10px; }
+.admin-title .admin-badge {
+  font-size:10px; font-weight:800; padding:3px 8px; border-radius:4px;
+  background:rgba(255,210,57,.12); color:var(--gold); border:1px solid rgba(255,210,57,.3);
+  letter-spacing:.06em; text-transform:uppercase;
+}
+.admin-close {
+  padding:8px 16px; border-radius:7px; background:var(--surface2);
+  border:1px solid var(--border); color:var(--muted); cursor:pointer;
+  font-size:13px; font-weight:600; transition:all .15s;
+}
+.admin-close:hover { border-color:var(--coral); color:var(--coral); }
+.admin-body { max-width:960px; margin:0 auto; padding:32px 24px 80px; }
+.admin-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-bottom:32px; }
+.admin-stat {
+  background:var(--surface); border:1px solid var(--border); border-radius:10px;
+  padding:18px 20px;
+}
+.admin-stat .stat-val { font-size:28px; font-weight:900; color:var(--teal); line-height:1; margin-bottom:4px; }
+.admin-stat .stat-val.gold { color:var(--gold); }
+.admin-stat .stat-val.green { color:var(--green); }
+.admin-stat .stat-label { font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; }
+.admin-stat .stat-sub { font-size:12px; color:var(--muted); margin-top:4px; }
+.admin-section { margin-bottom:32px; }
+.admin-section-title {
+  font-size:12px; font-weight:800; letter-spacing:.08em; text-transform:uppercase;
+  color:var(--muted); margin-bottom:12px; display:flex; align-items:center; gap:8px;
+}
+.admin-section-title::after { content:""; flex:1; height:1px; background:var(--border); }
+.admin-table { width:100%; border-collapse:collapse; font-size:13px; }
+.admin-table th { text-align:left; padding:8px 12px; font-size:10px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); border-bottom:1px solid var(--border); }
+.admin-table td { padding:10px 12px; border-bottom:1px solid rgba(140,236,238,.07); color:var(--text); vertical-align:middle; }
+.admin-table tr:last-child td { border-bottom:none; }
+.admin-table tr:hover td { background:rgba(17,184,191,.04); }
+.admin-tag { display:inline-block; padding:2px 8px; border-radius:4px; font-size:11px; font-weight:700; }
+.admin-tag.active { background:rgba(24,168,123,.12); color:var(--green); border:1px solid rgba(24,168,123,.25); }
+.admin-tag.expired { background:rgba(122,154,170,.1); color:var(--muted); border:1px solid rgba(122,154,170,.2); }
+.admin-refresh {
+  padding:6px 14px; border-radius:7px; background:var(--surface2);
+  border:1px solid var(--border); color:var(--aqua); cursor:pointer;
+  font-size:12px; font-weight:700; transition:all .15s; margin-left:auto; display:flex;
+}
+.admin-refresh:hover { border-color:var(--teal); }
+.admin-loading { color:var(--muted); font-size:13px; padding:20px 0; }
+.admin-cat-bar { display:flex; flex-direction:column; gap:6px; }
+.admin-cat-row { display:flex; align-items:center; gap:10px; font-size:13px; }
+.admin-cat-row .cat-name { width:120px; color:var(--text); flex-shrink:0; }
+.admin-cat-row .cat-track { flex:1; height:6px; background:var(--surface2); border-radius:3px; overflow:hidden; }
+.admin-cat-row .cat-fill { height:100%; background:var(--teal); border-radius:3px; transition:width .5s ease; }
+.admin-cat-row .cat-n { width:32px; text-align:right; color:var(--muted); flex-shrink:0; }
+
+@media (max-width:700px) {
+  .header { padding:12px 16px; }
+  .main { padding:32px 16px 64px; }
+  h1 { font-size:clamp(28px, 9vw, 34px); line-height:1.08; }
+  .sub { margin-bottom:28px; }
+  .tabs { overflow-x:auto; scrollbar-width:none; margin-bottom:24px; }
+  .tabs::-webkit-scrollbar { display:none; }
+  .tab { flex:1 0 auto; text-align:center; padding:10px 12px; }
+  .boost-card, .card { padding:18px; border-radius:10px; }
+  #step-indicator {
+    flex-wrap:wrap;
+    gap:6px !important;
+    margin-bottom:20px !important;
+  }
+  .step-connector { display:none; }
+  .step-pill {
+    flex:1 1 calc(50% - 6px);
+    text-align:center;
+    padding-inline:8px;
+  }
+  #wallet-connected-actions {
+    flex-wrap:wrap;
+    align-items:flex-start !important;
+  }
+  #wallet-connected-actions > div {
+    flex:1 1 100%;
+    min-width:0;
+  }
+  #wallet-connected-actions > div:last-child {
+    justify-content:flex-start;
+    flex-wrap:wrap;
+  }
+  #step2-section > div:nth-of-type(2) {
+    flex-direction:column;
+  }
+  #lookup-btn { width:100% !important; min-height:42px; }
+  .mobile-wallet-grid { grid-template-columns:1fr; }
+  .wallet-modal-backdrop { align-items:flex-end; }
+  .wallet-modal {
+    max-width:none;
+    border-radius:16px 16px 0 0;
+    max-height:88vh;
+    padding:20px;
+  }
+  .admin-header {
+    padding:14px 16px;
+    align-items:flex-start;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+  .admin-header > div:last-child {
+    width:100%;
+    justify-content:flex-start;
+    flex-wrap:wrap;
+  }
+  .admin-body { padding:24px 16px 64px; }
+  .admin-section { overflow-x:auto; }
+  .admin-table { min-width:620px; }
+}
+
+@media (max-width:420px) {
+  .header { flex-wrap:wrap; gap:8px; }
+  .logo { font-size:18px; }
+  .main { padding-inline:14px; }
+  .boost-card, .card { padding:16px; }
+  .step-pill { flex-basis:100%; }
+  .epoch-grid { grid-template-columns:1fr; }
+  #boost-preview > div { padding:12px !important; }
+  #boost-preview [style*="display:flex;align-items:center;gap:10px"] {
+    align-items:flex-start !important;
+  }
+  .admin-grid { grid-template-columns:1fr; }
+  .admin-cat-row { display:grid; grid-template-columns:1fr 32px; }
+  .admin-cat-row .cat-name { width:auto; }
+  .admin-cat-row .cat-track { grid-column:1 / -1; grid-row:2; }
+}
+</style>
+<script src="/sui-sdk.js"></script>
+</head>
+<body>
+
+<header class="header">
+  <a href="index.html" class="logo"><img src="waloogle_walrus_logo_refined.png" alt="Waloogle" style="width:26px;height:26px;border-radius:7px;object-fit:cover">Waloogle</a>
+</header>
+
+<main class="main">
+  <h1>Get to the top.<br><span style="background:linear-gradient(120deg,var(--teal),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">Every search. Every agent.</span></h1>
+  <p class="sub"><span id="boost-total-sites">4,000+</span> Walrus site objects are already in scope. Boosted sites appear first — for every search query, every AI agent, every visitor.</p>
+
+  <!-- BEZOS: Why boost? Specific outcomes -->
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:28px">
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px;text-align:center">
+      <div style="font-size:22px;font-weight:900;color:var(--teal)" id="boost-stat-total">4,000+</div>
+      <div style="font-size:11px;color:var(--muted);margin-top:3px;font-weight:700;text-transform:uppercase;letter-spacing:.06em">site objects discovered</div>
+    </div>
+    <div style="background:var(--surface);border:1px solid rgba(255,210,57,.2);border-radius:10px;padding:16px;text-align:center">
+      <div style="font-size:22px;font-weight:900;color:var(--gold)">#1</div>
+      <div style="font-size:11px;color:var(--muted);margin-top:3px;font-weight:700;text-transform:uppercase;letter-spacing:.06em">position in results</div>
+    </div>
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px;text-align:center">
+      <div style="font-size:22px;font-weight:900;color:var(--aqua)">AI</div>
+      <div style="font-size:11px;color:var(--muted);margin-top:3px;font-weight:700;text-transform:uppercase;letter-spacing:.06em">agents see you first</div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('boost')">⚡ Boost your site</div>
+    <div class="tab" onclick="switchTab('list')">📋 Get listed</div>
+  </div>
+
+  <!-- BOOST TAB -->
+  <div class="tab-content active" id="tab-boost">
+
+    <!-- Early adopter banner -->
+    <div style="display:flex;align-items:center;gap:10px;padding:10px 16px;margin-bottom:20px;background:rgba(255,210,57,.06);border:1px solid rgba(255,210,57,.2);border-radius:10px">
+      <span style="font-size:18px">🚀</span>
+      <div>
+        <div style="font-size:12px;font-weight:800;color:var(--gold);letter-spacing:.04em">LAUNCH PERIOD — EARLY ADOPTER RATE</div>
+        <div style="font-size:12px;color:var(--muted)">Boost pricing is at its lowest. Prepay a launch window now; rate may increase as the index grows.</div>
+      </div>
+    </div>
+
+    <!-- Step indicator -->
+    <div style="display:flex;align-items:center;gap:0;margin-bottom:24px" id="step-indicator">
+      <div class="step-pill active" id="step-pill-1">1 · Connect</div>
+      <div class="step-connector" id="step-conn-1"></div>
+      <div class="step-pill" id="step-pill-2">2 · Your site</div>
+      <div class="step-connector" id="step-conn-2"></div>
+      <div class="step-pill" id="step-pill-3">3 · Duration</div>
+      <div class="step-connector" id="step-conn-3"></div>
+      <div class="step-pill" id="step-pill-4">4 · Boost</div>
+    </div>
+
+    <div class="boost-card">
+
+      <!-- ── STEP 1: Wallet ── -->
+      <div id="step1-section">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+          <div style="width:28px;height:28px;border-radius:50%;background:var(--teal);color:var(--bg);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;flex-shrink:0">1</div>
+          <div>
+            <div style="font-size:15px;font-weight:700">Connect your wallet</div>
+            <div style="font-size:12px;color:var(--muted)">Slush, Nightly, Martian, or Suiet — any Sui wallet works</div>
+          </div>
+        </div>
+        <!-- Not connected state -->
+        <div id="wallet-status-row">
+          <button class="btn btn-wallet" id="connect-btn" onclick="connectWallet()" style="margin-bottom:0">
+            🔗 Connect Wallet
+          </button>
+        </div>
+        <!-- Connected state -->
+        <div id="wallet-connected-actions" style="display:none;align-items:center;justify-content:space-between;gap:10px;background:rgba(16,185,129,.06);border:1px solid rgba(16,185,129,.2);border-radius:8px;padding:10px 14px">
+          <div style="display:flex;align-items:center;gap:8px">
+            <div class="dot connected" style="width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 6px var(--green);flex-shrink:0"></div>
+            <span id="wallet-connected-label" style="font-size:13px;font-weight:600;color:var(--text)"></span>
+          </div>
+          <div style="display:flex;gap:8px;flex-shrink:0;align-items:center">
+            <button id="admin-btn" onclick="openAdminModal()" style="display:none;padding:6px 14px;border-radius:6px;font-size:12px;font-weight:700;background:rgba(255,210,57,.08);border:1px solid rgba(255,210,57,.3);color:var(--gold);cursor:pointer" title="Admin analytics">📊</button>
+            <button onclick="switchWallet()" style="padding:6px 14px;border-radius:6px;font-size:12px;font-weight:700;background:var(--surface2);border:1px solid var(--border);color:var(--aqua);cursor:pointer">⇄ Switch</button>
+            <button onclick="disconnectWallet()" style="padding:6px 14px;border-radius:6px;font-size:12px;font-weight:700;background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.25);color:#ef4444;cursor:pointer">✕</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="border-top:1px solid var(--border);margin:20px 0"></div>
+
+      <!-- ── STEP 2: Find site ── -->
+      <div id="step2-section" class="form-step-locked">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+          <div style="width:28px;height:28px;border-radius:50%;background:var(--surface2);color:var(--muted);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;flex-shrink:0;border:1px solid var(--border)" id="step2-num">2</div>
+          <div>
+            <div style="font-size:15px;font-weight:700">Find your site</div>
+            <div style="font-size:12px;color:var(--muted)">Look up by SuiNS name or paste your site object ID</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;margin-bottom:8px">
+          <input type="text" id="suins-name" placeholder="yourname (from yourname.wal.app)" style="flex:1" oninput="clearLookupResult()" />
+          <button onclick="lookupSuiNS()" class="btn btn-wallet" style="width:auto;padding:0 18px;white-space:nowrap" id="lookup-btn">Look up →</button>
+        </div>
+        <div id="lookup-result" style="display:none;margin-bottom:12px;padding:10px 14px;border-radius:8px;font-size:13px"></div>
+        <label style="margin-top:10px">Or paste your site object ID directly</label>
+        <input type="text" id="site-id" placeholder="0x..." />
+
+        <!-- Preview -->
+        <div id="boost-preview" style="display:none;margin-top:16px;border:1px solid rgba(255,210,57,.2);border-radius:10px;padding:14px;background:rgba(255,210,57,.04)">
+          <p style="font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin-bottom:10px">⚡ Your boosted result will look like this</p>
+          <div style="background:var(--surface);border:1px solid rgba(255,210,57,.3);border-radius:8px;padding:14px 16px;position:relative">
+            <div style="position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--gold);border-radius:2px 0 0 2px"></div>
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
+              <div id="preview-avatar" style="width:34px;height:34px;border-radius:8px;background:rgba(255,210,57,.2);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;color:var(--gold)">?</div>
+              <div>
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                  <span id="preview-name" style="font-size:15px;font-weight:700;color:var(--text)">Your site name</span>
+                  <span style="padding:2px 7px;border-radius:4px;font-size:10px;font-weight:800;background:rgba(255,210,57,.18);color:var(--gold)">⚡ Boosted</span>
+                </div>
+                <div id="preview-url" style="font-size:12px;color:var(--teal);opacity:.8">yourname.wal.app</div>
+              </div>
+            </div>
+            <div id="preview-desc" style="font-size:13px;color:#b0ccd8;line-height:1.5">Your site's indexed description will appear here.</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="border-top:1px solid var(--border);margin:20px 0"></div>
+
+      <!-- ── STEP 3: Duration ── -->
+      <div id="step3-section" class="form-step-locked">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+          <div style="width:28px;height:28px;border-radius:50%;background:var(--surface2);color:var(--muted);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;flex-shrink:0;border:1px solid var(--border)" id="step3-num">3</div>
+          <div>
+            <div style="font-size:15px;font-weight:700">Choose duration</div>
+            <div style="font-size:12px;color:var(--muted)">1 SUI = 1 epoch ≈ 2 days at the top</div>
+          </div>
+        </div>
+        <div class="epoch-grid">
+          <div class="epoch-btn" onclick="selectEpoch(1,this)" id="epoch-btn-1">
+            <div style="font-size:9px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:3px">Starter</div>
+            <strong>1 SUI</strong>
+            <span>~2 days</span>
+            <small id="epoch-exp-1" style="color:var(--teal)"></small>
+          </div>
+          <div class="epoch-btn" onclick="selectEpoch(10,this)" id="epoch-btn-10">
+            <div style="font-size:9px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:3px">Launch</div>
+            <strong>10 SUI</strong>
+            <span>~20 days</span>
+            <small id="epoch-exp-10" style="color:var(--teal)"></small>
+          </div>
+          <div class="epoch-btn epoch-btn-featured" onclick="selectEpoch(15,this)" id="epoch-btn-15">
+            <div style="font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin-bottom:3px">★ Monthly</div>
+            <strong>15 SUI</strong>
+            <span>~30 days</span>
+            <small id="epoch-exp-15" style="color:var(--gold)"></small>
+          </div>
+          <div class="epoch-btn" onclick="selectEpoch(30,this)" id="epoch-btn-30">
+            <div style="font-size:9px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:3px">Power</div>
+            <strong>30 SUI</strong>
+            <span>~60 days</span>
+            <small id="epoch-exp-30" style="color:var(--teal)"></small>
+          </div>
+        </div>
+
+        <p style="margin-top:12px;font-size:12px;color:var(--muted);line-height:1.55;display:flex;gap:8px;align-items:flex-start">
+          <span style="color:var(--gold);flex-shrink:0">💡</span>
+          <span>Boosts run continuously until they expire — there's no auto-renew. Prepay 10+ epochs to hold the top slot through a launch, campaign, or agent crawl cycle instead of dropping out every couple of days.</span>
+        </p>
+
+        <div class="cost-display" id="cost-display" style="display:none">
+          Total: <strong id="cost-amount"></strong> SUI &middot; <span style="color:var(--muted);font-size:12px">Paid on-chain. Non-refundable.</span>
+        </div>
+      </div>
+
+      <div style="border-top:1px solid var(--border);margin:20px 0"></div>
+
+      <!-- ── STEP 4: Go ── -->
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <button class="btn btn-pay" id="pay-btn" onclick="submitBoost()" disabled>
+          ⚡ Boost my site
+        </button>
+
+        <!-- GoBlink alternative: get SUI from any chain -->
+        <div style="margin-top:6px">
+          <button onclick="toggleGoBlink()" id="goblink-toggle"
+            style="background:none;border:none;color:var(--muted);font-size:12px;cursor:pointer;padding:0;text-decoration:underline;text-decoration-style:dotted;width:100%;text-align:center">
+            Don't have SUI? Get it from any chain →
+          </button>
+          <div id="goblink-section" style="display:none;margin-top:14px;border:1px solid rgba(37,99,235,.3);border-radius:10px;overflow:hidden">
+            <div style="background:rgba(37,99,235,.08);padding:12px 16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid rgba(37,99,235,.2)">
+              <img src="https://goblink.io/icon-192.png" alt="goBlink" style="width:24px;height:24px;border-radius:6px">
+              <div>
+                <div style="font-size:13px;font-weight:700;color:#e8f4f8">Convert any token to SUI via goBlink</div>
+                <div style="font-size:11px;color:var(--muted)">65+ tokens · 12 chains · ~45 second settlement · Non-custodial</div>
+              </div>
+            </div>
+            <div style="padding:14px 16px">
+              <p style="font-size:13px;color:var(--muted);margin-bottom:12px;line-height:1.5">
+                Send ETH, USDC, SOL, or any supported token — goBlink converts it to SUI and sends it to your wallet. Then come back here to boost.
+              </p>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <a href="https://goblink.io/app" target="_blank" rel="noopener"
+                  style="flex:1;min-width:140px;display:flex;align-items:center;justify-content:center;gap:7px;padding:10px 16px;border-radius:8px;background:rgba(37,99,235,.15);border:1px solid rgba(37,99,235,.4);color:#60a5fa;font-weight:700;font-size:13px;text-decoration:none;transition:all .15s"
+                  onmouseover="this.style.background='rgba(37,99,235,.25)'"
+                  onmouseout="this.style.background='rgba(37,99,235,.15)'">
+                  <img src="https://goblink.io/icon-192.png" alt="" style="width:16px;height:16px;border-radius:4px">
+                  Convert to SUI →
+                </a>
+                <a href="https://goblink.io" target="_blank" rel="noopener"
+                  style="padding:10px 14px;border-radius:8px;background:var(--surface2);border:1px solid var(--border);color:var(--muted);font-weight:600;font-size:12px;text-decoration:none;display:flex;align-items:center">
+                  Learn more
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Network mismatch warning -->
+      <div class="network-warn" id="network-warn">
+        ⚠ Your wallet is connected to the wrong network. Please switch to <strong>Mainnet</strong> in your wallet settings.
+      </div>
+
+      <p style="margin-top:14px;font-size:12px;text-align:center">
+        Contract: <code>0x5909888b4a96e7ff866abfb14b71c920c56589ec3147c7e2c27a4a952668df4f</code>
+      </p>
+    </div>
+  </div>
+
+  <!-- GET LISTED TAB -->
+  <div class="tab-content" id="tab-list">
+    <div class="card">
+      <div class="step-num">1</div>
+      <h2>Deploy your site to Walrus</h2>
+      <p>Use <code>site-builder</code> to publish your site. Your site gets a unique object ID on Sui and is stored permanently on Walrus.</p>
+    </div>
+    <div class="card">
+      <div class="step-num">2</div>
+      <h2>Register a SuiNS name</h2>
+      <p>Go to <a href="https://suins.io" target="_blank" rel="noopener">suins.io</a>, register a name, and set the Walrus site address to your site's object ID. Your site is then accessible at <code>yourname.wal.app</code>.</p>
+    </div>
+    <div class="card">
+      <div class="step-num">3</div>
+      <h2>Add <code>llms.txt</code> (recommended)</h2>
+      <p>Place a plain-text <code>llms.txt</code> at your site root. Waloogle uses it as your authoritative description — much more accurate than guessing from HTML. See <a href="/llms.txt" target="_blank">our example</a>.</p>
+    </div>
+    <div class="card">
+      <div class="step-num">4</div>
+      <h2>Wait for the next crawl</h2>
+      <p>Waloogle crawls the network regularly. New sites with SuiNS names are picked up automatically within a few days. No form needed.</p>
+      <p style="margin-top:10px"><strong style="color:var(--text)">My site isn't showing up?</strong> The most common reason is a mismatch between your site's declared name and your SuiNS label. Make sure <code>yourname.wal.app</code> matches how your site identifies itself.</p>
+    </div>
+  </div>
+</main>
+
+<!-- ── Wallet picker modal ────────────────────────────────────────────────── -->
+<div class="wallet-modal-backdrop" id="wallet-modal-backdrop" onclick="handleBackdropClick(event)">
+  <div class="wallet-modal" id="wallet-modal">
+    <h3>Connect a wallet</h3>
+    <p class="modal-sub" id="modal-sub">Choose a wallet to continue</p>
+    <div id="modal-body">
+      <!-- Populated by JS -->
+    </div>
+    <button class="modal-close" onclick="closeWalletModal()">Cancel</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- ── Admin analytics modal ──────────────────────────────────────────────── -->
+<div class="admin-modal-backdrop" id="admin-modal-backdrop">
+  <div class="admin-modal">
+    <div class="admin-header">
+      <div class="admin-title">
+        📊 Waloogle Analytics
+        <span class="admin-badge">Admin</span>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="admin-refresh" id="admin-refresh-btn" onclick="loadAdminData()">↻ Refresh</button>
+        <button class="admin-close" onclick="closeAdminModal()">✕ Close</button>
+      </div>
+    </div>
+    <div class="admin-body">
+
+      <!-- KPI row -->
+      <div class="admin-grid" id="admin-kpis">
+        <div class="admin-stat"><div class="stat-val" id="kpi-sites">—</div><div class="stat-label">Sites indexed</div></div>
+        <div class="admin-stat"><div class="stat-val gold" id="kpi-revenue">—</div><div class="stat-label">Total SUI revenue</div><div class="stat-sub" id="kpi-revenue-sub"></div></div>
+        <div class="admin-stat"><div class="stat-val green" id="kpi-active-boosts">—</div><div class="stat-label">Active boosts</div></div>
+        <div class="admin-stat"><div class="stat-val" id="kpi-total-boosts">—</div><div class="stat-label">All-time boosts</div></div>
+        <div class="admin-stat"><div class="stat-val" id="kpi-epoch">—</div><div class="stat-label">Current epoch</div><div class="stat-sub" id="kpi-epoch-sub"></div></div>
+        <div class="admin-stat"><div class="stat-val" id="kpi-index-epoch">—</div><div class="stat-label">Index last updated</div><div class="stat-sub" id="kpi-index-sub"></div></div>
+      </div>
+
+      <!-- Active boosts -->
+      <div class="admin-section">
+        <div class="admin-section-title">Active boosts</div>
+        <div id="admin-active-boosts"><div class="admin-loading">Loading…</div></div>
+      </div>
+
+      <!-- All-time boost history -->
+      <div class="admin-section">
+        <div class="admin-section-title">Boost history (all time)</div>
+        <div id="admin-boost-history"><div class="admin-loading">Loading…</div></div>
+      </div>
+
+      <!-- Index breakdown -->
+      <div class="admin-section">
+        <div class="admin-section-title">Index breakdown by category</div>
+        <div id="admin-categories"><div class="admin-loading">Loading…</div></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<footer>Waloogle — Search the Decentralised Web · <a href="https://absurdity.wal.app" target="_blank" rel="noopener">Built by aOOa</a></footer>
+
+<script>
+// ── Config ────────────────────────────────────────────────────────────────────
+const PACKAGE_ID      = "0x5909888b4a96e7ff866abfb14b71c920c56589ec3147c7e2c27a4a952668df4f";
+const SUI_PER_EPOCH   = 1_000_000_000n; // 1 SUI in MIST
+const NETWORK         = "mainnet";
+const EPOCH_MS        = 2 * 24 * 60 * 60 * 1000; // ~2 days per epoch
+
+// ── Real expiry dates on epoch buttons ───────────────────────────────────────
+function epochExpiry(n) {
+  const d = new Date(Date.now() + n * EPOCH_MS);
+  return d.toLocaleDateString("en-GB", { day:"numeric", month:"short" });
+}
+document.addEventListener("DOMContentLoaded", () => {
+  [[1,"epoch-exp-1"],[10,"epoch-exp-10"],[15,"epoch-exp-15"],[30,"epoch-exp-30"]].forEach(([n, id]) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = "until ~" + epochExpiry(n);
+  });
+});
+
+// ── Keep boost scale copy in sync with the bundled index ──────────────────────
+async function updateBoostScaleStats() {
+  try {
+    const res = await fetch("index.json", { cache: "no-store" });
+    if (!res.ok) return;
+    const sites = await res.json();
+    if (!Array.isArray(sites) || sites.length === 0) return;
+    const total = sites.length;
+    const named = sites.filter(s => !s.anonymous).length;
+    const totalLabel = total.toLocaleString("en-GB") + "+";
+    const namedLabel = named.toLocaleString("en-GB") + "+";
+    const totalText = document.getElementById("boost-total-sites");
+    const statText = document.getElementById("boost-stat-total");
+    if (totalText) totalText.textContent = totalLabel;
+    if (statText) statText.textContent = totalLabel;
+    const sub = document.querySelector(".sub");
+    if (sub) {
+      sub.title = `${namedLabel} named wal.app sites are crawlable today; anonymous site objects are discoverable on-chain.`;
+    }
+  } catch {}
+}
+document.addEventListener("DOMContentLoaded", updateBoostScaleStats);
+
+// ── Step progression ──────────────────────────────────────────────────────────
+function advanceStep(stepNum) {
+  // Pills
+  for (let i = 1; i <= 4; i++) {
+    const pill = document.getElementById("step-pill-" + i);
+    if (!pill) continue;
+    if (i < stepNum) pill.className = "step-pill done";
+    else if (i === stepNum) pill.className = "step-pill active";
+    else pill.className = "step-pill";
+  }
+  // Connectors
+  for (let i = 1; i <= 3; i++) {
+    const conn = document.getElementById("step-conn-" + i);
+    if (conn) conn.style.background = i < stepNum ? "rgba(24,168,123,.4)" : "var(--border)";
+  }
+  // Unlock step 2 when wallet connected (stepNum >= 2)
+  const s2 = document.getElementById("step2-section");
+  if (s2) s2.classList.toggle("unlocked", stepNum >= 2);
+  // Unlock step 3 when site found (stepNum >= 3)
+  const s3 = document.getElementById("step3-section");
+  if (s3) s3.classList.toggle("unlocked", stepNum >= 3);
+  // Step 2 circle
+  const n2 = document.getElementById("step2-num");
+  if (n2 && stepNum >= 2) { n2.style.background = "var(--teal)"; n2.style.color = "var(--bg)"; n2.style.borderColor = "var(--teal)"; }
+  // Step 3 circle
+  const n3 = document.getElementById("step3-num");
+  if (n3 && stepNum >= 3) { n3.style.background = "var(--teal)"; n3.style.color = "var(--bg)"; n3.style.borderColor = "var(--teal)"; }
+}
+// Init at step 1
+document.addEventListener("DOMContentLoaded", () => advanceStep(1));
+
+// ── Known wallets (for install prompts and mobile deep links) ─────────────────
+const KNOWN_WALLETS_META = [
+  {
+    name: "Slush",
+    icon: "🌊",
+    installUrl: "https://chromewebstore.google.com/detail/slush-%E2%80%94-a-sui-wallet/opcgpfmipidbgpenhmajoajpbobppdil",
+    iosUrl: "https://apps.apple.com/app/slush-sui-wallet/id6450032177",
+    androidUrl: "https://play.google.com/store/apps/details?id=com.mystenlabs.suiwallet",
+    // When user visits on mobile, link opens wallet app's in-app browser at current URL
+    mobileScheme: "slush://",
+  },
+  {
+    name: "Nightly",
+    icon: "🌙",
+    installUrl: "https://chromewebstore.google.com/detail/nightly/fiikommddbeccaoicoejoniammnalkfa",
+    iosUrl: "https://apps.apple.com/app/nightly-crypto-wallet/id1626652579",
+    androidUrl: "https://play.google.com/store/apps/details?id=com.nightly.app",
+    mobileScheme: "nightly://",
+  },
+  {
+    name: "Martian Wallet",
+    icon: "👽",
+    installUrl: "https://chromewebstore.google.com/detail/martian-wallet-aptos-sui/efbglgofoippbgcjepnhiblaibcnclgk",
+    iosUrl: null,
+    androidUrl: null,
+    mobileScheme: null,
+  },
+  {
+    name: "Suiet",
+    icon: "💧",
+    installUrl: "https://chromewebstore.google.com/detail/suiet-sui-wallet/khpkpbbcccdmmclmfjpmjkpjnbmaimko",
+    iosUrl: null,
+    androidUrl: null,
+    mobileScheme: null,
+  },
+];
+
+// ── State ─────────────────────────────────────────────────────────────────────
+let wallet     = null;
+let address    = null;
+let epochs     = 0;
+let toastTimer = null;
+
+const isMobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
+
+// ── Tab switching ─────────────────────────────────────────────────────────────
+window.switchTab = (tab) => {
+  document.querySelectorAll(".tab").forEach((t, i) => t.classList.toggle("active", i === (tab === "boost" ? 0 : 1)));
+  document.getElementById("tab-boost").classList.toggle("active", tab === "boost");
+  document.getElementById("tab-list").classList.toggle("active",  tab === "list");
+};
+
+// ── Epoch selection ───────────────────────────────────────────────────────────
+window.selectEpoch = (n, el) => {
+  epochs = n;
+  document.querySelectorAll(".epoch-btn").forEach(b => b.classList.remove("selected"));
+  if (el) el.classList.add("selected");
+  document.getElementById("cost-display").style.display = "block";
+  document.getElementById("cost-amount").textContent = n;
+  checkReady();
+};
+
+function checkReady() {
+  const siteId = document.getElementById("site-id").value.trim();
+  const ready  = address && epochs > 0 && siteId.startsWith("0x") && siteId.length > 10;
+  document.getElementById("pay-btn").disabled = !ready;
+}
+document.getElementById("site-id").addEventListener("input", () => {
+  checkReady();
+  const val = document.getElementById("site-id").value.trim();
+  if (address && val.startsWith("0x") && val.length > 10) advanceStep(3);
+});
+
+
+// ── Auto-fill from URL params (e.g. ?object_id=0x...) ────────────────────────
+(function() {
+  const p = new URLSearchParams(location.search);
+  const objId = p.get("object_id");
+  const name  = p.get("name");
+  if (objId) {
+    const el = document.getElementById("site-id");
+    if (el) { el.value = objId; checkReady(); }
+  }
+  if (name) {
+    const label = document.getElementById("wallet-label");
+    if (label && label.textContent === "No wallet connected") {
+      label.textContent = `Boosting: ${decodeURIComponent(name)} — connect wallet to continue`;
+    }
+  }
+})();
+
+// ── Wallet registry ───────────────────────────────────────────────────────────
+const _walletRegistry = new Map();
+
+function _isValidSuiWallet(w) {
+  if (!w?.features?.["standard:connect"]) return false;
+  if (!w.features["sui:signAndExecuteTransaction"] &&
+      !w.features["sui:signAndExecuteTransactionBlock"]) return false;
+  return true;
+}
+function _registerWallet(w) {
+  if (!_isValidSuiWallet(w)) return;
+  const key = w.name ?? Object.keys(w.features).join(",");
+  if (!_walletRegistry.has(key)) {
+    _walletRegistry.set(key, w);
+    _updateConnectBtn();
+  }
+}
+function _scanWindowGlobals() {
+  [
+    window.slush, window.Slush,
+    window.nightly, window.nightly?.sui,
+    window.suiWallet, window.SuiWallet,
+    window.suiet, window.martian,
+  ].filter(Boolean).forEach(_registerWallet);
+}
+
+window.addEventListener("wallet-standard:register-wallet", (e) => {
+  _registerWallet(e.detail?.wallet);
+});
+try {
+  window.dispatchEvent(new CustomEvent("wallet-standard:app-ready", {
+    bubbles: false, cancelable: false,
+    detail: { register: (...ws) => ws.forEach(_registerWallet) },
+  }));
+} catch {}
+_scanWindowGlobals();
+setTimeout(_scanWindowGlobals, 600);
+
+function getWallets() {
+  _scanWindowGlobals();
+  return Array.from(_walletRegistry.values());
+}
+
+function _updateConnectBtn() {
+  if (address) return;
+  const wallets = getWallets();
+  const btn = document.getElementById("connect-btn");
+  if (!btn) return;
+  if (wallets.length === 1) {
+    btn.textContent = `🔗 Connect ${wallets[0].name}`;
+    btn.style.borderColor = "rgba(17,184,191,.5)";
+  } else if (wallets.length > 1) {
+    btn.textContent = `🔗 Connect Wallet (${wallets.length} detected)`;
+    btn.style.borderColor = "rgba(17,184,191,.5)";
+  } else {
+    btn.textContent = "🔗 Connect Wallet";
+    btn.style.borderColor = "";
+  }
+}
+setTimeout(_updateConnectBtn, 700);
+
+// ── Wallet modal ──────────────────────────────────────────────────────────────
+function openWalletModal() {
+  const detected = getWallets();
+  const body     = document.getElementById("modal-body");
+  const sub      = document.getElementById("modal-sub");
+  body.innerHTML = "";
+
+  if (isMobile) {
+    // ── Mobile: show deep-link buttons + in-app browser instructions ──────────
+    sub.textContent = "Open this page inside a Sui wallet app's browser, or tap below to launch:";
+
+    const mobileWallets = KNOWN_WALLETS_META.filter(w => w.iosUrl || w.androidUrl || w.mobileScheme);
+    if (mobileWallets.length) {
+      const label = document.createElement("div");
+      label.className = "modal-section-label";
+      label.textContent = "Open in wallet app";
+      body.appendChild(label);
+
+      const grid = document.createElement("div");
+      grid.className = "mobile-wallet-grid";
+
+      mobileWallets.forEach(meta => {
+        const isIOS     = /iPhone|iPad/i.test(navigator.userAgent);
+        const storeUrl  = isIOS ? meta.iosUrl : meta.androidUrl;
+        const deepUrl   = meta.mobileScheme
+          ? meta.mobileScheme + "browser?url=" + encodeURIComponent(location.href)
+          : storeUrl;
+
+        if (!deepUrl) return;
+
+        const a = document.createElement("a");
+        a.href   = deepUrl;
+        a.target = "_blank";
+        a.rel    = "noopener";
+        a.className = "mobile-wallet-btn";
+        a.innerHTML = `
+          <span class="mwb-icon">${meta.icon}</span>
+          <span class="mwb-name">${meta.name}</span>
+          <span class="mwb-sub">${meta.mobileScheme ? "Open app" : "Get app"}</span>
+        `;
+        grid.appendChild(a);
+      });
+      body.appendChild(grid);
+    }
+
+    // If somehow wallet standard is available on mobile (in-app browser scenario)
+    if (detected.length) {
+      const hr = document.createElement("hr");
+      hr.className = "modal-divider";
+      body.appendChild(hr);
+      const label2 = document.createElement("div");
+      label2.className = "modal-section-label";
+      label2.textContent = "Or connect directly";
+      body.appendChild(label2);
+      detected.forEach(w => _addWalletOption(body, w, true));
+    }
+
+    // Instructions box
+    const info = document.createElement("div");
+    info.style.cssText = "margin-top:16px;padding:12px 14px;background:rgba(17,184,191,.06);border:1px solid rgba(17,184,191,.2);border-radius:8px;font-size:12px;color:var(--muted);line-height:1.6";
+    info.innerHTML = `<strong style="color:var(--aqua)">Tip:</strong> Open this page inside your wallet app's built-in browser for the smoothest experience. In <strong>Slush</strong>, tap the globe/browser tab. In <strong>Nightly</strong>, use the in-app browser icon.`;
+    body.appendChild(info);
+
+  } else if (detected.length === 0) {
+    // ── Desktop: no wallet installed ─────────────────────────────────────────
+    sub.textContent = "No Sui wallet detected. Install one to continue:";
+
+    const label = document.createElement("div");
+    label.className = "modal-section-label";
+    label.textContent = "Install a wallet extension";
+    body.appendChild(label);
+
+    KNOWN_WALLETS_META.forEach(meta => {
+      const btn = document.createElement("a");
+      btn.href   = meta.installUrl;
+      btn.target = "_blank";
+      btn.rel    = "noopener";
+      btn.className = "wallet-option install-link";
+      btn.innerHTML = `
+        <div class="w-icon">${meta.icon}</div>
+        <div class="w-info">
+          <div class="w-name">${meta.name}</div>
+          <div class="w-status">Click to install from Chrome Web Store</div>
+        </div>
+        <span style="font-size:11px;color:var(--muted)">↗</span>
+      `;
+      body.appendChild(btn);
+    });
+
+    const info = document.createElement("div");
+    info.style.cssText = "margin-top:14px;padding:12px 14px;background:rgba(17,184,191,.06);border:1px solid rgba(17,184,191,.2);border-radius:8px;font-size:12px;color:var(--muted)";
+    info.textContent = "After installing, refresh this page and connect again.";
+    body.appendChild(info);
+
+  } else {
+    // ── Desktop: one or more wallets detected ─────────────────────────────────
+    sub.textContent = detected.length === 1
+      ? "1 wallet detected"
+      : `${detected.length} wallets detected — choose one:`;
+
+    if (detected.length > 0) {
+      const label = document.createElement("div");
+      label.className = "modal-section-label";
+      label.textContent = "Detected wallets";
+      body.appendChild(label);
+      detected.forEach(w => _addWalletOption(body, w, true));
+    }
+
+    // Show undetected wallets as install links
+    const detectedNames = detected.map(w => w.name.toLowerCase());
+    const undetected    = KNOWN_WALLETS_META.filter(m => !detectedNames.some(n => n.includes(m.name.toLowerCase()) || m.name.toLowerCase().includes(n)));
+    if (undetected.length) {
+      const hr = document.createElement("hr");
+      hr.className = "modal-divider";
+      body.appendChild(hr);
+      const label2 = document.createElement("div");
+      label2.className = "modal-section-label";
+      label2.textContent = "Other wallets (not installed)";
+      body.appendChild(label2);
+      undetected.forEach(meta => {
+        const btn = document.createElement("a");
+        btn.href   = meta.installUrl;
+        btn.target = "_blank";
+        btn.rel    = "noopener";
+        btn.className = "wallet-option install-link";
+        btn.innerHTML = `
+          <div class="w-icon">${meta.icon}</div>
+          <div class="w-info">
+            <div class="w-name">${meta.name}</div>
+            <div class="w-status">Not installed — click to install</div>
+          </div>
+          <span style="font-size:11px;color:var(--muted)">↗</span>
+        `;
+        body.appendChild(btn);
+      });
+    }
+  }
+
+  document.getElementById("wallet-modal-backdrop").classList.add("open");
+}
+
+function _addWalletOption(container, w, clickToConnect) {
+  const btn = document.createElement("button");
+  btn.className = "wallet-option detected";
+  btn.innerHTML = `
+    <div class="w-icon">${_walletIcon(w.name)}</div>
+    <div class="w-info">
+      <div class="w-name">${w.name}</div>
+      <div class="w-status">${w.accounts?.length ? `${w.accounts.length} account${w.accounts.length > 1 ? "s" : ""}` : "Click to connect"}</div>
+    </div>
+    <span class="w-badge">Detected</span>
+  `;
+  if (clickToConnect) {
+    btn.addEventListener("click", () => {
+      closeWalletModal();
+      _connectSpecificWallet(w);
+    });
+  }
+  container.appendChild(btn);
+}
+
+function _walletIcon(name) {
+  const meta = KNOWN_WALLETS_META.find(m => name.toLowerCase().includes(m.name.toLowerCase()) || m.name.toLowerCase().includes(name.toLowerCase().split(" ")[0]));
+  return meta ? meta.icon : "🔐";
+}
+
+window.closeWalletModal = () => {
+  document.getElementById("wallet-modal-backdrop").classList.remove("open");
+};
+
+window.handleBackdropClick = (e) => {
+  if (e.target === document.getElementById("wallet-modal-backdrop")) closeWalletModal();
+};
+
+// ── Connect (opens modal) ──────────────────────────────────────────────────────
+window.connectWallet = () => {
+  openWalletModal();
+};
+
+// ── Internal: connect to a specific wallet object ─────────────────────────────
+async function _connectSpecificWallet(w) {
+  const btn = document.getElementById("connect-btn");
+  btn.disabled = true;
+  btn.classList.add("btn-connecting");
+  btn.innerHTML = `<span class="spinner"></span> Connecting…`;
+
+  try {
+    const connectFeat = w.features["standard:connect"];
+    await connectFeat.connect();
+
+    const account = w.accounts?.[0];
+    if (!account) throw new Error("Wallet returned no accounts — it may be locked. Unlock it and try again.");
+
+    // ── Network check ─────────────────────────────────────────────────────────
+    // wallet-standard exposes chains as e.g. ["sui:mainnet"]
+    const chains = account.chains ?? w.chains ?? [];
+    const onMainnet = chains.length === 0 || chains.some(c => c === `sui:${NETWORK}` || c === "sui:unknown");
+    if (!onMainnet && chains.length > 0) {
+      document.getElementById("network-warn").classList.add("visible");
+      // Still allow connection — user may fix network; we'll block on submission
+    } else {
+      document.getElementById("network-warn").classList.remove("visible");
+    }
+
+    wallet  = w;
+    address = account.address;
+
+    // Update UI
+    btn.classList.remove("btn-connecting");
+    btn.disabled = false;
+
+    const actionsEl = document.getElementById("wallet-connected-actions");
+    if (actionsEl) {
+      actionsEl.style.display = "flex";
+      document.getElementById("wallet-connected-label").textContent =
+        `${wallet.name} — ${address.slice(0,8)}…${address.slice(-6)}`;
+      document.getElementById("wallet-status-row").style.display = "none";
+      btn.style.display = "none";
+    }
+
+    // Listen for account changes (Slush / Sui Wallet emit this)
+    if (w.features?.["standard:events"]?.on) {
+      // Store the unsubscribe fn so we can clean up on disconnect/switch
+      w._unsubAccountChange = w.features["standard:events"].on("change", ({ accounts }) => {
+        if (wallet !== w) return; // Wallet switched or disconnected — ignore stale events
+        if (accounts && accounts[0]) {
+          address = accounts[0].address;
+          document.getElementById("wallet-connected-label").textContent =
+            `${w.name} — ${address.slice(0,8)}…${address.slice(-6)}`;
+          checkReady();
+        }
+      });
+    }
+
+    checkReady();
+    advanceStep(2);
+    maybeShowAdminBtn();
+    toast(`Connected via ${wallet.name}`, "success");
+
+  } catch (e) {
+    btn.disabled = false;
+    btn.classList.remove("btn-connecting");
+    _updateConnectBtn();
+
+    const msg  = e.message || String(e);
+    const code = e.code ?? e.name ?? "";
+
+    if (/reject|cancel|denied|user denied/i.test(msg) || code === 4001) {
+      toast("Connection cancelled — you rejected the request in your wallet.", "error");
+    } else if (/locked/i.test(msg) || /no account/i.test(msg)) {
+      toast("Wallet is locked. Unlock it and try again.", "error");
+    } else if (/already pending/i.test(msg)) {
+      toast("Connection request already pending — check your wallet.", "error");
+    } else {
+      toast("Connection failed: " + msg.slice(0, 120), "error");
+    }
+  }
+}
+
+// ── Submit boost ──────────────────────────────────────────────────────────────
+window.submitBoost = async () => {
+  const siteObjectId = document.getElementById("site-id").value.trim();
+  if (!siteObjectId || !address || !epochs) return;
+
+  // Block if network mismatch warning is visible
+  if (document.getElementById("network-warn").classList.contains("visible")) {
+    toast("Please switch your wallet to Mainnet before boosting.", "error");
+    return;
+  }
+
+  const btn = document.getElementById("pay-btn");
+  btn.disabled    = true;
+  btn.textContent = "Building transaction…";
+
+  try {
+    const { Transaction, SuiClient } = window.SuiSDK;
+
+    const tx = new Transaction();
+
+    const costMist = BigInt(epochs) * SUI_PER_EPOCH;
+    const [paymentCoin] = tx.splitCoins(tx.gas, [tx.pure.u64(costMist)]);
+
+    tx.moveCall({
+      target: `${PACKAGE_ID}::waloogle::boost_site`,
+      arguments: [
+        tx.pure.id(siteObjectId),
+        tx.pure.u64(epochs),
+        paymentCoin,
+      ],
+    });
+    tx.setGasBudget(100_000_000);
+
+    btn.textContent = "Approve in wallet…";
+
+    let result;
+    const newFeat    = wallet.features["sui:signAndExecuteTransaction"];
+    const legacyFeat = wallet.features["sui:signAndExecuteTransactionBlock"];
+    if (newFeat) {
+      result = await newFeat.signAndExecuteTransaction({
+        transaction: tx,
+        account: wallet.accounts[0],
+        chain: `sui:${NETWORK}`,
+        options: { showEffects: true },
+      });
+    } else if (legacyFeat) {
+      const _client = new SuiClient({ url: `https://fullnode.${NETWORK}.sui.io:443` });
+      const txBytes = await tx.build({ client: _client });
+      result = await legacyFeat.signAndExecuteTransactionBlock({
+        transactionBlock: txBytes,
+        account: wallet.accounts[0],
+        chain: `sui:${NETWORK}`,
+        options: { showEffects: true },
+      });
+    } else {
+      throw new Error("Wallet does not support transaction signing.");
+    }
+
+    const _status = result?.effects?.status;
+    if (_status && _status.status !== "success") {
+      const _digest = result?.digest || "unknown";
+      const _err = _status.error || "(no detail from wallet)";
+      console.error("Boost on-chain failure", { digest: _digest, error: _err, effects: result?.effects });
+      throw new Error("On-chain failure | digest: " + _digest.slice(0,20) + " | " + _err);
+    }
+
+    const digest = result?.digest || result?.effects?.transactionDigest;
+    btn.textContent = `✅ Boosted for ${epochs} epoch${epochs > 1 ? "s" : ""}`;
+
+    // Tell the crawler a boost happened so a fresh crawl bakes it into the index.
+    // Fire-and-forget: the live overlay on index.html already shows the boost instantly.
+    try { sessionStorage.removeItem("wlg_live_boosts"); } catch {}
+    fetch("https://waloogle-crawler.thesuit.workers.dev/boost-ping", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ site_object_id: siteObjectId, digest }),
+    }).catch(() => {});
+
+    // Show success panel
+    const approxDays = epochs * 2;
+    const expiry = new Date(Date.now() + epochs * 48 * 60 * 60 * 1000)
+      .toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+    const siteName = document.getElementById("preview-name")?.textContent || siteObjectId.slice(0,10) + "…";
+    const siteUrl = document.getElementById("preview-url")?.textContent || "";
+    const card = document.querySelector(".boost-card");
+    if (card) {
+      card.innerHTML = `
+        <div style="text-align:center;padding:16px 0 24px">
+          <div style="font-size:48px;margin-bottom:12px">⚡</div>
+          <h2 style="font-size:22px;font-weight:900;color:var(--gold);margin-bottom:6px">You're live at the top!</h2>
+          <p style="font-size:14px;color:var(--muted);margin-bottom:24px">
+            ${siteName} is now pinned to the top of Waloogle search results for ~${approxDays} days (until ~${expiry}).
+          </p>
+          <div style="background:var(--surface2);border:1px solid rgba(255,210,57,.3);border-radius:10px;padding:14px 16px;text-align:left;margin-bottom:20px;position:relative;border-left:4px solid var(--gold)">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+              <span style="font-size:14px;font-weight:700;color:var(--text)">${siteName}</span>
+              <span style="padding:3px 9px;border-radius:4px;font-size:11px;font-weight:800;background:rgba(255,210,57,.22);color:var(--gold);border:1px solid rgba(255,210,57,.3)">⚡ Boosted</span>
+            </div>
+            ${siteUrl ? `<div style="font-size:12px;color:var(--teal)">${siteUrl}</div>` : ""}
+          </div>
+          <div style="margin-bottom:20px;padding:10px 14px;background:rgba(17,184,191,.06);border:1px solid rgba(17,184,191,.2);border-radius:8px;font-size:12px;color:var(--muted);line-height:1.6;text-align:left">
+            <strong style="color:var(--aqua)">Note:</strong> Your boost is confirmed on-chain and live on Waloogle right now — search results read boosts directly from the blockchain.
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <a href="index.html?boosted=${encodeURIComponent(siteObjectId)}" class="btn btn-pay" style="text-decoration:none">See it live on Waloogle →</a>
+            <a href="https://suiexplorer.com/txblock/${digest}?network=mainnet" target="_blank" rel="noopener"
+              class="btn btn-wallet" style="text-decoration:none;font-size:12px">
+              View transaction on-chain ↗
+            </a>
+          </div>
+        </div>
+      `;
+    }
+
+  } catch (e) {
+    console.error(e);
+    const msg  = e.message || String(e);
+    const code = e.code ?? "";
+
+    if (/reject|cancel|denied|user denied/i.test(msg) || code === 4001) {
+      toast("Transaction cancelled — you rejected it in your wallet.", "error");
+    } else if (/insufficient/i.test(msg) || /balance/i.test(msg)) {
+      toast(`Not enough SUI. You need at least ${epochs} SUI for this boost.`, "error");
+    } else if (/locked/i.test(msg)) {
+      toast("Wallet locked mid-transaction. Unlock it and try again.", "error");
+    } else {
+      toast("Transaction failed: " + msg.slice(0, 120), "error");
+    }
+
+    btn.disabled    = false;
+    btn.textContent = "⚡ Boost my site";
+  }
+};
+
+// ── Disconnect ─────────────────────────────────────────────────────────────────
+window.disconnectWallet = () => {
+  // Clean up account-change listener before nulling wallet
+  if (wallet?._unsubAccountChange) {
+    try { wallet._unsubAccountChange(); } catch {}
+    wallet._unsubAccountChange = null;
+  }
+  // Call disconnect BEFORE nulling wallet (fixes original bug)
+  if (wallet?.features?.["standard:disconnect"]) {
+    try { wallet.features["standard:disconnect"].disconnect(); } catch {}
+  }
+  wallet  = null;
+  address = null;
+
+  document.getElementById("connect-btn").style.display = "";
+  document.getElementById("network-warn").classList.remove("visible");
+  const actionsEl = document.getElementById("wallet-connected-actions");
+  if (actionsEl) actionsEl.style.display = "none";
+  const statusRow = document.getElementById("wallet-status-row");
+  if (statusRow) statusRow.style.display = "block";
+  document.getElementById("pay-btn").disabled = true;
+  maybeShowAdminBtn();
+  _updateConnectBtn();
+  advanceStep(1);
+  toast("Wallet disconnected", "info");
+};
+
+// ── Switch wallet — opens the picker (proper implementation) ──────────────────
+window.switchWallet = () => {
+  // Clean up account-change listener before switching
+  if (wallet?._unsubAccountChange) {
+    try { wallet._unsubAccountChange(); } catch {}
+    wallet._unsubAccountChange = null;
+  }
+  // Call disconnect on current wallet without resetting the whole page first
+  if (wallet?.features?.["standard:disconnect"]) {
+    try { wallet.features["standard:disconnect"].disconnect(); } catch {}
+  }
+  wallet  = null;
+  address = null;
+  document.getElementById("wallet-connected-actions").style.display = "none";
+  document.getElementById("wallet-status-row").style.display        = "block";
+  document.getElementById("connect-btn").style.display = "";
+  document.getElementById("network-warn").classList.remove("visible");
+  document.getElementById("pay-btn").disabled = true;
+  advanceStep(1);
+  _updateConnectBtn();
+  // Re-scan — new wallets may have been installed since page load
+  _scanWindowGlobals();
+  setTimeout(openWalletModal, 100);
+};
+
+// ── SuiNS lookup ──────────────────────────────────────────────────────────────
+let _waloogleIndex = null;
+
+async function loadIndex() {
+  if (_waloogleIndex) return _waloogleIndex;
+  try {
+    const r = await fetch('/index.json');
+    _waloogleIndex = await r.json();
+  } catch { _waloogleIndex = []; }
+  return _waloogleIndex;
+}
+
+window.lookupSuiNS = async () => {
+  const nameInput = document.getElementById('suins-name');
+  const name = nameInput.value.trim().toLowerCase().replace(/[^a-z0-9-]/g, '');
+  if (!name) return;
+  const btn = document.getElementById('lookup-btn');
+  const resultEl = document.getElementById('lookup-result');
+  btn.textContent = 'Looking up…';
+  btn.disabled = true;
+
+  const index = await loadIndex();
+  const match = index.find(s => {
+    const urlSlug = (s.url || '').replace('https://', '').replace('.wal.app', '').replace(/\//g, '');
+    return urlSlug === name || (s.name || '').toLowerCase() === name;
+  });
+
+  btn.textContent = 'Look up →';
+  btn.disabled = false;
+
+  if (match) {
+    document.getElementById('site-id').value = match.object_id;
+    checkReady();
+    resultEl.style.display = 'block';
+    resultEl.style.background = 'rgba(16,185,129,.08)';
+    resultEl.style.border = '1px solid rgba(16,185,129,.3)';
+    resultEl.style.color = '#10b981';
+    resultEl.textContent = '✓ Found: ' + (match.name || match.title) + ' — object ID filled in below';
+    showBoostPreview(match);
+    if (address) advanceStep(3);
+  } else {
+    resultEl.style.display = 'block';
+    resultEl.style.background = 'rgba(239,68,68,.06)';
+    resultEl.style.border = '1px solid rgba(239,68,68,.25)';
+    resultEl.style.color = '#ef4444';
+    resultEl.textContent = '⚠ "' + name + '" not found in the Waloogle index. Make sure your site is indexed first.';
+  }
+};
+
+window.clearLookupResult = () => {
+  const el = document.getElementById('lookup-result');
+  if (el) el.style.display = 'none';
+};
+
+function showBoostPreview(site) {
+  const preview = document.getElementById('boost-preview');
+  if (!preview) return;
+  const initials = (site.name || site.title || '?').slice(0, 2).toUpperCase();
+  document.getElementById('preview-avatar').textContent = initials;
+  document.getElementById('preview-name').textContent = site.name || site.title || 'Your site';
+  document.getElementById('preview-url').textContent = (site.url || '').replace('https://', '');
+  document.getElementById('preview-desc').textContent = (site.description || '').slice(0, 120) || 'Your site description will show here.';
+  preview.style.display = 'block';
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const siteIdEl = document.getElementById('site-id');
+  if (siteIdEl) {
+    siteIdEl.addEventListener('input', async () => {
+      const val = siteIdEl.value.trim();
+      if (val.length > 10) {
+        const index = await loadIndex();
+        const match = index.find(s => s.object_id === val);
+        if (match) showBoostPreview(match);
+      }
+    });
+  }
+});
+
+// ── GoBlink toggle ────────────────────────────────────────────────────────────
+window.toggleGoBlink = () => {
+  const section = document.getElementById('goblink-section');
+  const btn = document.getElementById('goblink-toggle');
+  if (!section) return;
+  const open = section.style.display === 'none';
+  section.style.display = open ? 'block' : 'none';
+  btn.textContent = open ? 'Hide goBlink ↑' : "Don't have SUI? Get it from any chain →";
+};
+
+// ── Admin analytics ───────────────────────────────────────────────────────────
+
+const ADMIN_WALLETS      = new Set([
+  "0xce4be8bcc98ee6a8ffdf3da5b7ae9d6ab14f77f112a9df81e966903c19b4295f",
+]);
+const WALOOGLE_PACKAGE   = "0x5909888b4a96e7ff866abfb14b71c920c56589ec3147c7e2c27a4a952668df4f";
+const WALOOGLE_INDEX_OBJ = "0x3edf08ccba1ac0c8cb7700b3db20957ffb7cca97f3f5940ba95a42d7c3d3c990";
+const SUI_RPC_URL        = "https://fullnode.mainnet.sui.io:443";
+const EPOCH_DURATION_MS  = 2 * 24 * 60 * 60 * 1000;
+
+async function suiCall(method, params) {
+  const r = await fetch(SUI_RPC_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
+    signal: AbortSignal.timeout(15_000),
+  });
+  const j = await r.json();
+  if (j.error) throw new Error(j.error.message);
+  return j.result;
+}
+
+function isAdmin(addr) {
+  return addr && ADMIN_WALLETS.has(addr.toLowerCase());
+}
+
+function maybeShowAdminBtn() {
+  const btn = document.getElementById("admin-btn");
+  if (!btn) return;
+  btn.style.display = isAdmin(address) ? "block" : "none";
+}
+
+window.openAdminModal = () => {
+  if (!isAdmin(address)) return;
+  document.getElementById("admin-modal-backdrop").classList.add("open");
+  document.body.style.overflow = "hidden";
+  loadAdminData();
+};
+
+window.closeAdminModal = () => {
+  document.getElementById("admin-modal-backdrop").classList.remove("open");
+  document.body.style.overflow = "";
+};
+
+// Close on backdrop click
+document.addEventListener("DOMContentLoaded", () => {
+  document.getElementById("admin-modal-backdrop").addEventListener("click", e => {
+    if (e.target === document.getElementById("admin-modal-backdrop")) closeAdminModal();
+  });
+});
+
+async function loadAdminData() {
+  const refreshBtn = document.getElementById("admin-refresh-btn");
+  if (refreshBtn) { refreshBtn.textContent = "↻ Loading…"; refreshBtn.disabled = true; }
+
+  try {
+    await Promise.all([
+      loadBoostEvents(),
+      loadIndexState(),
+      loadSiteStats(),
+    ]);
+  } catch (e) {
+    console.error("Admin data load error:", e);
+  }
+
+  if (refreshBtn) { refreshBtn.textContent = "↻ Refresh"; refreshBtn.disabled = false; }
+}
+
+async function loadBoostEvents() {
+  // 1. Get current epoch info
+  const sysState = await suiCall("suix_getLatestSuiSystemState", []);
+  const currentEpoch    = parseInt(sysState.epoch, 10);
+  const epochStartMs    = parseInt(sysState.epochStartTimestampMs, 10);
+
+  setText("kpi-epoch", currentEpoch);
+  const epochAge = Math.round((Date.now() - epochStartMs) / 3_600_000);
+  setText("kpi-epoch-sub", `started ${epochAge}h ago`);
+
+  // 2. Paginate all BoostCreated events
+  const eventType = `${WALOOGLE_PACKAGE}::waloogle::BoostCreated`;
+  const allEvents = [];
+  let cursor = null;
+  do {
+    const result = await suiCall("suix_queryEvents", [
+      { MoveEventType: eventType }, cursor, 50, false,
+    ]);
+    allEvents.push(...result.data);
+    cursor = result.hasNextPage ? result.nextCursor : null;
+  } while (cursor);
+
+  // 3. Compute stats
+  let totalRevenueMist = 0n;
+  const boostMap = new Map(); // boost_id → latest data
+  for (const ev of allEvents) {
+    const f = ev.parsedJson;
+    const expiresEpoch = parseInt(f.expires_epoch, 10);
+    const boostedUntilMs = epochStartMs + (expiresEpoch - currentEpoch) * EPOCH_DURATION_MS;
+    const paidEpochs = expiresEpoch - (currentEpoch - 1); // rough: expires_epoch was set at time of boost
+    // We don't have paid_mist in BoostCreated event directly — derive from epochs implied
+    // BoostCreated event fields: boost_id, site_object_id, owner, expires_epoch
+    boostMap.set(f.boost_id, {
+      boost_id:     f.boost_id,
+      site_id:      f.site_object_id,
+      owner:        f.owner,
+      expires_epoch: expiresEpoch,
+      boosted_until_ms: boostedUntilMs,
+      active:       expiresEpoch > currentEpoch,
+      // paid_mist is stored on the Boost object, not the event — estimate from epoch difference
+    });
+  }
+
+  // 4. Fetch paid_mist from each Boost object (owned by the payer, so we query by struct type)
+  // More reliable: query all Boost objects directly
+  let allBoosts = [];
+  try {
+    // Query objects of type Boost (owned anywhere)
+    // Use suix_queryObjects if available; fall back to event data
+    const boostType = `${WALOOGLE_PACKAGE}::waloogle::Boost`;
+    let objCursor = null;
+    do {
+      const res = await suiCall("suix_queryObjects", [
+        { StructType: boostType },
+        { showContent: true },
+        objCursor,
+        50,
+      ]);
+      for (const obj of res.data) {
+        const f = obj.data?.content?.fields;
+        if (!f) continue;
+        allBoosts.push({
+          boost_id:      obj.data.objectId,
+          site_id:       f.site_object_id,
+          owner:         f.owner,
+          expires_epoch: parseInt(f.expires_epoch, 10),
+          paid_mist:     BigInt(f.paid_mist || 0),
+          active:        parseInt(f.expires_epoch, 10) > currentEpoch,
+          boosted_until_ms: epochStartMs + (parseInt(f.expires_epoch, 10) - currentEpoch) * EPOCH_DURATION_MS,
+        });
+      }
+      objCursor = res.hasNextPage ? res.nextCursor : null;
+    } while (objCursor);
+
+    for (const b of allBoosts) totalRevenueMist += b.paid_mist;
+  } catch {
+    // Fall back to event-only data (no paid_mist)
+    allBoosts = [...boostMap.values()];
+  }
+
+  const totalSui = Number(totalRevenueMist) / 1_000_000_000;
+  const activeBoosts = allBoosts.filter(b => b.active);
+
+  setText("kpi-revenue", totalSui.toFixed(2) + " SUI");
+  setText("kpi-revenue-sub", `from ${allBoosts.length} boost${allBoosts.length !== 1 ? "s" : ""}`);
+  setText("kpi-active-boosts", activeBoosts.length);
+  setText("kpi-total-boosts", allBoosts.length);
+
+  // 5. Render active boosts table
+  const index = await loadIndex();
+  const siteLabel = (id) => {
+    const s = index.find(s => s.object_id === id);
+    return s ? (s.name || s.title || id.slice(0,10) + "…") : id.slice(0,10) + "…";
+  };
+  const shortAddr = a => a ? a.slice(0,8) + "…" + a.slice(-6) : "—";
+
+  const activeEl = document.getElementById("admin-active-boosts");
+  if (activeBoosts.length === 0) {
+    activeEl.innerHTML = `<p style="color:var(--muted);font-size:13px;padding:8px 0">No active boosts.</p>`;
+  } else {
+    const rows = activeBoosts
+      .sort((a, b) => b.expires_epoch - a.expires_epoch)
+      .map(b => {
+        const expiry = new Date(b.boosted_until_ms).toLocaleDateString("en-GB", { day:"numeric", month:"short", year:"numeric" });
+        const paidSui = b.paid_mist ? (Number(b.paid_mist) / 1e9).toFixed(0) + " SUI" : "—";
+        return `<tr>
+          <td style="font-weight:600">${siteLabel(b.site_id)}</td>
+          <td style="font-family:monospace;font-size:12px;color:var(--muted)">${shortAddr(b.owner)}</td>
+          <td>${paidSui}</td>
+          <td>epoch ${b.expires_epoch}</td>
+          <td>~${expiry}</td>
+          <td><span class="admin-tag active">Active</span></td>
+        </tr>`;
+      }).join("");
+    activeEl.innerHTML = `<table class="admin-table"><thead><tr>
+      <th>Site</th><th>Owner</th><th>Paid</th><th>Expires</th><th>Est. date</th><th>Status</th>
+    </tr></thead><tbody>${rows}</tbody></table>`;
+  }
+
+  // 6. Render full history (all boosts, newest first)
+  const histEl = document.getElementById("admin-boost-history");
+  if (allBoosts.length === 0) {
+    histEl.innerHTML = `<p style="color:var(--muted);font-size:13px;padding:8px 0">No boosts yet.</p>`;
+  } else {
+    const rows = [...allBoosts]
+      .sort((a, b) => b.expires_epoch - a.expires_epoch)
+      .map(b => {
+        const expiry = new Date(b.boosted_until_ms).toLocaleDateString("en-GB", { day:"numeric", month:"short", year:"numeric" });
+        const paidSui = b.paid_mist ? (Number(b.paid_mist) / 1e9).toFixed(0) + " SUI" : "—";
+        const tag = b.active
+          ? `<span class="admin-tag active">Active</span>`
+          : `<span class="admin-tag expired">Expired</span>`;
+        return `<tr>
+          <td style="font-weight:600">${siteLabel(b.site_id)}</td>
+          <td style="font-family:monospace;font-size:12px;color:var(--muted)">${shortAddr(b.owner)}</td>
+          <td>${paidSui}</td>
+          <td>epoch ${b.expires_epoch}</td>
+          <td>~${expiry}</td>
+          <td>${tag}</td>
+        </tr>`;
+      }).join("");
+    histEl.innerHTML = `<table class="admin-table"><thead><tr>
+      <th>Site</th><th>Owner</th><th>Paid</th><th>Expires</th><th>Est. date</th><th>Status</th>
+    </tr></thead><tbody>${rows}</tbody></table>`;
+  }
+}
+
+async function loadIndexState() {
+  try {
+    const obj = await suiCall("sui_getObject", [WALOOGLE_INDEX_OBJ, { showContent: true }]);
+    const fields = obj.data?.content?.fields;
+    if (!fields) return;
+    const lastUpdated = parseInt(fields.last_updated_epoch, 10);
+    const blobBytes   = fields.index_blob_id;
+    const blobId      = blobBytes?.length
+      ? new TextDecoder().decode(new Uint8Array(blobBytes))
+      : "(not set)";
+
+    setText("kpi-index-epoch", `epoch ${lastUpdated}`);
+    setText("kpi-index-sub", blobId.length > 20 ? blobId.slice(0,16) + "…" : blobId);
+  } catch (e) {
+    setText("kpi-index-epoch", "error");
+  }
+}
+
+async function loadSiteStats() {
+  const index = await loadIndex();
+  setText("kpi-sites", index.length);
+
+  const catCounts = {};
+  index.forEach(s => { catCounts[s.category || "other"] = (catCounts[s.category || "other"] || 0) + 1; });
+  const sorted = Object.entries(catCounts).sort((a, b) => b[1] - a[1]);
+  const max = sorted[0]?.[1] || 1;
+
+  const CAT_ICONS = { defi:"💱", gaming:"🎮", social:"💬", infrastructure:"⚙️", entertainment:"🎭", dao:"🏛️", portfolio:"👤", education:"📚", forms:"📝", tools:"🛠️", storage:"🗄️", other:"🌐" };
+
+  const catEl = document.getElementById("admin-categories");
+  catEl.innerHTML = `<div class="admin-cat-bar">${
+    sorted.map(([cat, n]) => `
+      <div class="admin-cat-row">
+        <div class="cat-name">${CAT_ICONS[cat] || "🌐"} ${cat}</div>
+        <div class="cat-track"><div class="cat-fill" style="width:${Math.round(n/max*100)}%"></div></div>
+        <div class="cat-n">${n}</div>
+      </div>`).join("")
+  }</div>`;
+}
+
+function setText(id, val) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = val;
+}
+
+// ── Toast ─────────────────────────────────────────────────────────────────────
+function toast(msg, type = "info") {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.className = `toast show ${type}`;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 7000);
+}
+</script>
+</body>
+</html>

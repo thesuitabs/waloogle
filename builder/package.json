@@ -1,0 +1,12 @@
+{
+  "devDependencies": {
+    "esbuild": "^0.28.1"
+  },
+  "dependencies": {
+    "@mysten/sui": "^2.17.0",
+    "@mysten/suins": "^1.1.4",
+    "@mysten/walrus": "^1.1.7",
+    "@mysten/walrus-wasm": "^0.2.2",
+    "@noble/hashes": "^2.2.0"
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "service": "Waloogle Boost",
+  "description": "Pay SUI to surface a Walrus site at the top of Waloogle search results — visible to all users and AI agents. Boost in a single on-chain transaction; placement persists for the full prepaid duration with no renewal action required until it expires.",
+  "contract": {
+    "network": "sui:mainnet",
+    "package_id": "0x5909888b4a96e7ff866abfb14b71c920c56589ec3147c7e2c27a4a952668df4f",
+    "module": "waloogle",
+    "entry_function": "boost_site",
+    "type_arguments": [],
+    "arguments": [
+      {
+        "name": "site_object_id",
+        "type": "0x2::object::ID"
+      },
+      {
+        "name": "epochs",
+        "type": "u64"
+      },
+      {
+        "name": "payment",
+        "type": "0x2::coin::Coin<0x2::sui::SUI>"
+      }
+    ]
+  },
+  "pricing": {
+    "unit": "SUI",
+    "per_epoch": 1,
+    "epoch_duration_approx_seconds": 172800,
+    "mist_per_epoch": 1000000000,
+    "model": "linear_prepay",
+    "note": "Set `epochs` to any value > 0. Total cost = epochs × 1 SUI, paid once. Placement runs continuously for the full prepaid window — prepay more epochs to stay featured without re-submitting.",
+    "presets": [
+      { "label": "Starter", "epochs": 1, "sui": 1, "approx_days": 2 },
+      { "label": "Launch", "epochs": 10, "sui": 10, "approx_days": 20 },
+      { "label": "Monthly", "epochs": 15, "sui": 15, "approx_days": 30, "recommended": true },
+      { "label": "Power", "epochs": 30, "sui": 30, "approx_days": 60 }
+    ]
+  },
+  "effect": {
+    "placement": "top_of_results",
+    "scope": "all_queries",
+    "audience": [
+      "humans",
+      "ai_agents",
+      "llm_tools",
+      "automated_crawlers"
+    ],
+    "duration": "continuous for the full prepaid number of epochs",
+    "expires": "after the paid epochs elapse; re-boost (or prepay more epochs up front) to stay featured"
+  },
+  "discovery": {
+    "index_url": "https://waloogle.wal.app/index.json",
+    "search_url": "https://waloogle.wal.app/?q={query}",
+    "boost_ui_url": "https://waloogle.wal.app/boost.html"
+  },
+  "agent_rationale": "AI agents searching Waloogle discover on-chain infrastructure. Boosted sites are surfaced first in every relevant query across 4,000+ discovered Walrus site objects. Boosting is a single transaction: 1 SUI per epoch (~2 days), prepaid for as many epochs as you choose. To hold the top slot through a launch window, agent crawl cycle, or sustained campaign, prepay multiple epochs in one call (e.g. 10 epochs = 10 SUI ≈ 20 days; 15 epochs = 15 SUI ≈ 30 days) rather than re-boosting every two days — fewer transactions, uninterrupted placement, no renewal logic to schedule."
+}

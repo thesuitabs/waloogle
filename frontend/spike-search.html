@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Stage 0C — MiniSearch Spike</title>
+<style>
+  body { font-family: monospace; padding: 20px; background: #0a1628; color: #8cecee; }
+  h2 { color: #ffd239; }
+  input { width: 400px; padding: 8px; background: #1a2a3a; color: #fff; border: 1px solid #8cecee; border-radius: 4px; font-size: 14px; }
+  #results { margin-top: 16px; }
+  .result { background: #1a2a3a; border: 1px solid #8cecee44; border-radius: 6px; padding: 10px 14px; margin-bottom: 8px; }
+  .name { color: #ffd239; font-weight: bold; }
+  .category { color: #ff6d61; font-size: 12px; margin-left: 8px; }
+  .desc { color: #aaa; font-size: 13px; margin-top: 4px; }
+  .score { color: #555; font-size: 11px; }
+  #stats { color: #555; margin-top: 12px; font-size: 12px; }
+</style>
+</head>
+<body>
+<h2>🔍 Stage 0C — MiniSearch In-Browser Spike</h2>
+<p>Open DevTools console to see pass/fail test results</p>
+
+<input type="text" id="q" placeholder="Search (try: telegram, encrypt, meme, defi, game...)" oninput="search(this.value)" autofocus>
+<div id="results"></div>
+<div id="stats"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/minisearch@7/dist/umd/index.min.js"></script>
+<script>
+// ── Sample index (mimics what the crawler will produce) ──────────────────────
+const SAMPLE_INDEX = [
+  { id: "0x1", name: "aOOa", url: "https://absurdity.wal.app", title: "aOOa — Ancient Order of Absurdity", description: "Freaky the Overlord crash-landed on Earth and built an entertainment empire. Meme artist accelerator on Sui blockchain.", body_text: "entertainment universe meme token community games lore characters freaky overlord", category: "entertainment" },
+  { id: "0x2", name: "MantraRay", url: "https://mantraray.wal.app", title: "MantraRay - Telegram bots for Sui communities", description: "Deploy a fully configured, AI-powered Telegram community bot in under 10 minutes. No server required.", body_text: "telegram bot community ai walrus cloudflare workers subscription managed hosting", category: "infrastructure" },
+  { id: "0x3", name: "SealedMail", url: "https://sealedmail.wal.app", title: "SealedMail - Encrypted Messaging on Sui", description: "Wallet-to-wallet messaging on Sui. Pay-to-inbox kills spam. End-to-end encryption via SEAL protocol.", body_text: "messaging encrypted wallet privacy seal protocol spam inbox decentralised", category: "social" },
+  { id: "0x4", name: "SuiSwap DEX", url: "https://suiswap.wal.app", title: "SuiSwap - Decentralized Exchange", description: "Trade tokens on Sui with deep liquidity pools and automatic market making.", body_text: "defi trading liquidity swap amm dex tokens yield", category: "defi" },
+  { id: "0x5", name: "Freaky Defense", url: "https://absurdity.wal.app/games", title: "Freaky Defense - Tower Defense Game", description: "Defend your territory from invaders in this on-chain tower defense game.", body_text: "game tower defense play earn nft gaming strategy freaky", category: "gaming" },
+  { id: "0x6", name: "Sui Governance", url: "https://gov.wal.app", title: "Sui Community Governance Portal", description: "Vote on protocol upgrades and community proposals. Your SUI is your voice.", body_text: "dao governance vote proposal treasury community protocol upgrade", category: "dao" },
+];
+
+// ── Initialise MiniSearch ────────────────────────────────────────────────────
+const ms = new MiniSearch({
+  fields: ["name", "title", "description", "body_text"],
+  storeFields: ["name", "url", "title", "description", "category"],
+  searchOptions: {
+    boost: { name: 3, title: 2, description: 1.5 },
+    fuzzy: 0.2,
+    prefix: true,
+  },
+});
+ms.addAll(SAMPLE_INDEX);
+
+// ── Tests ────────────────────────────────────────────────────────────────────
+function runTests() {
+  const tests = [
+    { query: "telegram",  expect: "MantraRay" },
+    { query: "encrypt",   expect: "SealedMail" },
+    { query: "meme",      expect: "aOOa" },
+    { query: "defi",      expect: "SuiSwap DEX" },
+    { query: "game",      expect: "Freaky Defense" },
+    { query: "vote",      expect: "Sui Governance" },
+    { query: "bot",       expect: "MantraRay" },
+    { query: "msg",       expect: "SealedMail" }, // fuzzy/prefix
+  ];
+
+  let passed = 0;
+  console.group("🧪 MiniSearch Tests");
+  for (const t of tests) {
+    const results = ms.search(t.query);
+    const hit = results[0]?.name === t.expect;
+    const status = hit ? "✅" : "❌";
+    console.log(`${status} query="${t.query}" → expected "${t.expect}", got "${results[0]?.name || 'nothing'}"`);
+    if (hit) passed++;
+  }
+  console.log(`\n${passed}/${tests.length} tests passed`);
+  console.groupEnd();
+  return passed === tests.length;
+}
+
+const allPassed = runTests();
+console.log(allPassed ? "\n✅ Stage 0C PASSED — MiniSearch works in-browser" : "\n❌ Some tests failed");
+
+// ── Live search UI ───────────────────────────────────────────────────────────
+function search(q) {
+  const el = document.getElementById("results");
+  const stats = document.getElementById("stats");
+  if (!q.trim()) { el.innerHTML = ""; stats.textContent = ""; return; }
+
+  const results = ms.search(q, { fuzzy: 0.2, prefix: true });
+  stats.textContent = `${results.length} result${results.length !== 1 ? "s" : ""} for "${q}"`;
+
+  el.innerHTML = results.map(r => `
+    <div class="result">
+      <span class="name">${r.name}</span>
+      <span class="category">${r.category}</span>
+      <div class="desc">${r.description}</div>
+      <div class="score">score: ${r.score.toFixed(2)} · <a href="${r.url}" style="color:#8cecee">${r.url}</a></div>
+    </div>
+  `).join("") || `<div style="color:#555">No results for "${q}"</div>`;
+}
+
+// Run a demo search on load
+setTimeout(() => search("messaging"), 100);
+</script>
+</body>
+</html>

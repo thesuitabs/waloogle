@@ -1,0 +1,21 @@
+{
+  "name": "waloogle-crawler-worker",
+  "version": "0.1.0",
+  "description": "Waloogle crawler — Cloudflare Worker (cron-triggered)",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev":     "wrangler dev",
+    "deploy":  "wrangler deploy",
+    "tail":    "wrangler tail",
+    "kv:list": "wrangler kv key list --binding WALOOGLE_KV",
+    "secret":  "wrangler secret put SUI_PRIVATE_KEY"
+  },
+  "dependencies": {
+    "@mysten/sui": "^1.0.0",
+    "node-html-parser": "^7.1.0"
+  },
+  "devDependencies": {
+    "wrangler": "^3.0.0"
+  }
+}

@@ -1,0 +1,49 @@
+name = "waloogle-crawler"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Cron trigger removed — free plan is at the 5-cron limit.
+# CRAWLING NOW RUNS ON GITHUB ACTIONS (thesuitabs/waloogle-crawler, crawl.yml):
+#   every 2 days 06:00 UTC + repository_dispatch(boost-crawl) + manual.
+# The worker only SIGNS the on-chain update via POST /index/update (called by the
+# GH runner) and verifies boosts via POST /boost-ping. The worker does NOT crawl.
+# NOTE (2026-06-10): the worker's own POST /crawl path is DEAD (no public mainnet
+# Walrus publisher). Any external cron-job.org job still hitting POST /crawl should
+# be DELETED in the cron-job.org dashboard — it only wastes compute / makes partial state.
+
+# KV namespace for crawler state (change detection)
+# Create with: wrangler kv namespace create WALOOGLE_KV
+# Then paste the id below
+[[kv_namespaces]]
+binding = "WALOOGLE_KV"
+id = "dcc1f141bf10437ea56caeca975230af"
+
+# Public config — safe to commit
+[vars]
+WALRUS_PUBLISHER       = "https://publisher.walrus-mainnet.walrus.space"
+WALRUS_AGGREGATOR      = "https://aggregator.walrus-mainnet.walrus.space"
+WALRUS_STORE_EPOCHS    = "52"
+SUI_RPC                = "https://fullnode.mainnet.sui.io:443"
+GRAPHQL                = "https://graphql.mainnet.sui.io/graphql"
+WALRUS_TYPE            = "0x26eb7ee8688da02c5f671679524e379f0b837a12f1d1d799f255b7eea260ad27::site::Site"
+WALOOGLE_PACKAGE_ID    = "0x5909888b4a96e7ff866abfb14b71c920c56589ec3147c7e2c27a4a952668df4f"
+WALOOGLE_INDEX_ID      = "0x3edf08ccba1ac0c8cb7700b3db20957ffb7cca97f3f5940ba95a42d7c3d3c990"
+ADMIN_CAP_ID           = "0x974561225dddb83d87c582b63d105da59d8ec0cc0be6ad1363d2b5295a04c689"
+FETCH_CONCURRENCY      = "8"
+FETCH_TIMEOUT_MS       = "12000"
+GH_REPO                = "thesuitabs/waloogle-crawler"
+
+# Storage auto-renewal policy (docs/plans/STORAGE_RENEWAL_PIPELINE.md)
+WALRUS_SYSTEM_OBJECT     = "0x2134d52768ea07e8c43570ef975eb3e4c27a39fa6396bef985b5abc58d03ddd2"
+STORAGE_EXTEND_THRESHOLD = "5"   # extend when <= this many epochs remain
+STORAGE_EXTEND_BY        = "26"  # epochs to add (capped at current+53)
+STORAGE_MAX_WAL_PER_RUN  = "20"  # WAL spend cap per run; exceed -> needs-rob alert
+
+# Secrets — set these via CLI, never commit:
+#   wrangler secret put SUI_PRIVATE_KEY
+#
+# SUI_PRIVATE_KEY: export from sui CLI with:
+#   sui keytool export --key-identity 0xce4be8bcc98ee6a8ffdf3da5b7ae9d6ab14f77f112a9df81e966903c19b4295f
+# This gives a bech32 string starting with "suiprivkey1..."
+# Paste the full string when prompted.

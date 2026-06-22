@@ -1,0 +1,1779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" type="image/png" href="waloogle_walrus_logo_refined.png">
+<link rel="apple-touch-icon" href="waloogle_walrus_logo_refined.png">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Waloogle — Search Engine for Walrus Sites | Find Decentralised Websites on Sui</title>
+<meta name="description" content="Waloogle is the first search engine for Walrus sites. Discover 4,000+ Walrus site objects and search named wal.app sites across the decentralised web on Sui.">
+<meta name="keywords" content="Walrus sites, Walrus search engine, decentralised web search, Sui blockchain websites, find Walrus websites, Walrus storage, decentralised storage search">
+<!-- Google Search Console verification — replace content value with your GSC code -->
+<!-- <meta name="google-site-verification" content="REPLACE_WITH_YOUR_GSC_CODE"> -->
+<!-- Google Search Console verification — replace content value with your GSC code -->
+<!-- <meta name="google-site-verification" content="REPLACE_WITH_YOUR_GSC_CODE"> -->
+<link rel="canonical" href="https://waloogle.wal.app/">
+<meta property="og:type"        content="website">
+<meta property="og:url"         content="https://waloogle.wal.app/">
+<meta property="og:title"       content="Waloogle — Search the Decentralised Web">
+<meta property="og:description" content="The first search engine for Walrus sites. 4,000+ site objects discovered. Runs on Sui and Walrus.">
+<meta property="og:image"       content="https://waloogle.wal.app/waloogle_walrus_logo_refined.png">
+<meta property="og:image:width"  content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:site_name"   content="Waloogle">
+<meta name="twitter:card"        content="summary_large_image">
+<meta name="twitter:site"        content="@ancientabsurd">
+<meta name="twitter:title"       content="Waloogle — Search the Decentralised Web">
+<meta name="twitter:description" content="The first search engine for Walrus sites. 4,000+ site objects discovered. Runs on Sui and Walrus.">
+<meta name="twitter:image"       content="https://waloogle.wal.app/waloogle_walrus_logo_refined.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebSite","name":"Waloogle","url":"https://waloogle.wal.app/","description":"The first search engine for Walrus sites — decentralised websites on the Walrus storage network, indexed and searchable.","potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://waloogle.wal.app/?q={search_term_string}"},"query-input":"required name=search_term_string"},"creator":{"@type":"Organization","name":"Ancient Order Of Absurdity","url":"https://absurdity.wal.app"}}
+</script>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; min-width: 0; }
+
+:root {
+  --bg:       #03111e;
+  --surface:  #071828;
+  --surface2: #0c2235;
+  --border:   rgba(140,236,238,.13);
+  --teal:     #11b8bf;
+  --aqua:     #8cecee;
+  --gold:     #ffd239;
+  --coral:    #ff6d61;
+  --violet:   #7b61ff;
+  --text:     #e8f4f8;
+  --muted:    #6a8a9a;
+  --radius:   3px;
+
+  /* ── aOOa Family Tokens ── */
+  --aooa-teal:         #11b8bf;
+  --aooa-bar-bg:       rgba(17,184,191,.05);
+  --aooa-bar-border:   rgba(17,184,191,.16);
+  --aooa-chain-bg:     rgba(17,184,191,.03);
+  --aooa-chain-border: rgba(17,184,191,.12);
+}
+
+html { scroll-behavior: smooth; overflow-x: hidden; }
+body {
+  font-family: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.6;
+  overflow-x: hidden;
+  -webkit-text-size-adjust: 100%;
+}
+img, svg, video, canvas { max-width: 100%; height: auto; }
+a { color: var(--aqua); text-decoration: none; }
+a:hover { color: var(--gold); }
+
+/* ── CRT scanlines + vignette (the room the sonar lives in) ── */
+body::after {
+  content: ""; position: fixed; inset: 0; z-index: 999; pointer-events: none;
+  background:
+    repeating-linear-gradient(0deg, rgba(0,0,0,.14) 0px, rgba(0,0,0,.14) 1px, transparent 1px, transparent 3px),
+    radial-gradient(ellipse at center, transparent 58%, rgba(0,6,12,.5) 100%);
+  mix-blend-mode: multiply;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .crt-flicker { animation: crtFlicker 8s steps(1) infinite; }
+  @keyframes crtFlicker {
+    0%, 96.8%, 97.4%, 100% { opacity: 1; }
+    97% { opacity: .86; }
+    97.2% { opacity: .95; }
+  }
+}
+
+/* ── aOOa Family Bar ── */
+.aooa-family-bar {
+  background: var(--aooa-bar-bg);
+  border-bottom: 1px solid var(--aooa-bar-border);
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  font-size: 11px; font-weight: 600; letter-spacing: .04em;
+  text-align: center; padding: 7px 16px;
+  color: var(--aooa-teal);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.aooa-family-bar a { color: inherit; opacity: .65; text-decoration: none; transition: opacity .15s; }
+.aooa-family-bar a:hover { opacity: 1; }
+.aooa-family-bar .sep { opacity: .3; margin: 0 5px; }
+
+/* ── aOOa Chain Indicator ── */
+.aooa-chain-indicator {
+  font-size: 11px; color: rgba(17,184,191,.45); text-align: center;
+  padding: 10px 16px; border-top: 1px solid var(--aooa-chain-border);
+  margin-top: 8px; letter-spacing: .02em;
+}
+.aooa-chain-indicator a { color: rgba(17,184,191,.65); text-decoration: none; }
+.aooa-chain-indicator a:hover { color: var(--aooa-teal); }
+
+/* ── Wallet Connect Button ── */
+.aooa-wallet-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 14px; border-radius: 7px;
+  background: rgba(17,184,191,.08); border: 1px solid rgba(17,184,191,.25);
+  color: var(--aooa-teal); font-size: 12px; font-weight: 700;
+  text-decoration: none; transition: all .15s; white-space: nowrap;
+}
+.aooa-wallet-btn:hover { background: rgba(17,184,191,.15); border-color: rgba(17,184,191,.45); color: var(--aooa-teal); }
+
+/* ── Header ── */
+.header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 24px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(3,17,30,.96);
+  backdrop-filter: blur(16px);
+  position: sticky; top: 0; z-index: 20;
+  gap: 12px;
+}
+.logo {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 16px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text);
+  flex-shrink: 0;
+}
+.logo::after {
+  content: "_"; color: var(--teal); font-weight: 400;
+  animation: cursorBlink 1.1s steps(1) infinite;
+}
+
+@keyframes logoFloat { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-3px)} }
+
+.header-links { display: flex; align-items: center; justify-content: flex-end; gap: 6px; flex-wrap: wrap; min-width: 0; }
+.header-links a {
+  color: var(--muted); font-size: 13px; padding: 6px 12px;
+  border-radius: 2px; transition: all .15s;
+}
+.header-links a:hover { color: var(--text); background: rgba(140,236,238,.07); }
+.header-links .boost-link {
+  background: linear-gradient(135deg, rgba(255,210,57,.15), rgba(255,109,97,.15));
+  color: var(--gold); border: 1px solid rgba(255,210,57,.25);
+}
+.header-links .boost-link:hover { background: linear-gradient(135deg, rgba(255,210,57,.25), rgba(255,109,97,.25)); color: var(--gold); }
+
+/* ── Hero ── */
+.hero {
+  position: relative; text-align: center;
+  padding: 80px 24px 56px;
+  overflow: hidden;
+}
+/* ── Sonar scope: concentric range rings + rotating sweep + drifting blips ── */
+.sonar {
+  position: absolute; left: 50%; top: 44%; transform: translate(-50%, -50%);
+  width: min(720px, 130vw); aspect-ratio: 1; z-index: 0; pointer-events: none;
+  border-radius: 50%;
+  background:
+    repeating-radial-gradient(circle at center, transparent 0, transparent 17.5%, rgba(17,184,191,.13) 17.5%, rgba(17,184,191,.13) calc(17.5% + 1px)),
+    linear-gradient(0deg, transparent calc(50% - .5px), rgba(17,184,191,.09) 50%, transparent calc(50% + .5px)),
+    linear-gradient(90deg, transparent calc(50% - .5px), rgba(17,184,191,.09) 50%, transparent calc(50% + .5px)),
+    radial-gradient(circle at center, rgba(17,184,191,.07) 0%, transparent 68%);
+  opacity: .9;
+  -webkit-mask-image: radial-gradient(circle at center, #000 0%, #000 55%, transparent 72%);
+  mask-image: radial-gradient(circle at center, #000 0%, #000 55%, transparent 72%);
+}
+.sonar::before {  /* the sweep */
+  content: ""; position: absolute; inset: 0; border-radius: 50%;
+  background: conic-gradient(from 0deg, rgba(140,236,238,.22) 0deg, rgba(17,184,191,.07) 38deg, transparent 70deg, transparent 360deg);
+  animation: sonarSweep 7s linear infinite;
+}
+.sonar::after {  /* echo blips */
+  content: ""; position: absolute; inset: 0; border-radius: 50%;
+  background:
+    radial-gradient(circle 3px at 64% 31%, rgba(140,236,238,.9), transparent 70%),
+    radial-gradient(circle 2px at 30% 58%, rgba(140,236,238,.7), transparent 70%),
+    radial-gradient(circle 2px at 55% 72%, rgba(255,210,57,.75), transparent 70%),
+    radial-gradient(circle 2px at 76% 55%, rgba(140,236,238,.55), transparent 70%);
+  animation: blipFade 7s linear infinite;
+}
+@keyframes sonarSweep { to { transform: rotate(360deg); } }
+@keyframes blipFade { 0%, 12% { opacity: 1; } 55% { opacity: .15; } 88%, 100% { opacity: .9; } }
+@media (prefers-reduced-motion: reduce) {
+  .sonar::before, .sonar::after { animation: none; }
+}
+.signal-lines {
+  position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 0;
+}
+.signal-lines span {
+  position: absolute; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(140,236,238,.3), transparent);
+  animation: sweep 6s linear infinite;
+}
+.signal-lines span:nth-child(1) { width: 60%; bottom: 30%; left: -60%; animation-delay: 0s; }
+.signal-lines span:nth-child(2) { width: 45%; bottom: 50%; left: -45%; animation-delay: -2s; }
+.signal-lines span:nth-child(3) { width: 70%; bottom: 70%; left: -70%; animation-delay: -4s; }
+@keyframes sweep { to { left: 110%; } }
+
+.hero-eyebrow {
+  position: relative; z-index: 1;
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 11px; font-weight: 600; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--teal); margin-bottom: 18px;
+  padding: 5px 12px; border: 1px solid rgba(17,184,191,.3); border-radius: 2px;
+  background: rgba(17,184,191,.05);
+}
+.hero-eyebrow::before {
+  content: ""; width: 7px; height: 7px; border-radius: 50%;
+  background: var(--teal); box-shadow: 0 0 8px var(--teal);
+  animation: pingDot 2.4s ease-in-out infinite;
+}
+@keyframes pingDot { 0%,100% { opacity: 1; } 50% { opacity: .25; } }
+.hero-title {
+  position: relative; z-index: 1;
+  font-size: clamp(34px, 7vw, 62px); font-weight: 700; line-height: 1.05;
+  letter-spacing: 0; margin-bottom: 16px;
+}
+.hero-title .grad {
+  color: var(--aqua);
+  text-shadow: 0 0 18px rgba(140,236,238,.45), 0 0 50px rgba(17,184,191,.25);
+}
+.hero-title .grad::after {
+  content: "▊"; display: inline-block; margin-left: 6px;
+  color: var(--teal); animation: cursorBlink 1.1s steps(1) infinite;
+  text-shadow: none; font-weight: 400;
+}
+@keyframes cursorBlink { 50% { opacity: 0; } }
+
+.hero-sub { position: relative; z-index: 1; color: var(--muted); font-size: 16px; margin-bottom: 40px; }
+
+/* ── Search ── */
+.search-wrap { position: relative; z-index: 1; max-width: 620px; margin: 0 auto; }
+.search-wrap::before {
+  content: ">"; position: absolute; left: 18px; top: 50%; transform: translateY(-50%);
+  color: var(--teal); font-size: 16px; font-weight: 700; pointer-events: none;
+  text-shadow: 0 0 8px rgba(17,184,191,.6);
+}
+.search-input {
+  width: 100%; padding: 17px 112px 17px 42px;
+  font-family: inherit;
+  background: rgba(2,10,18,.92); border: 1px solid rgba(17,184,191,.35);
+  border-radius: 3px; color: var(--aqua); font-size: 15px;
+  outline: none; transition: border-color .2s, box-shadow .2s;
+  box-shadow: inset 0 0 24px rgba(17,184,191,.06), 0 8px 32px rgba(0,0,0,.35);
+  caret-color: var(--teal);
+}
+.search-input:focus {
+  border-color: var(--teal);
+  box-shadow: inset 0 0 24px rgba(17,184,191,.1), 0 0 0 1px rgba(17,184,191,.35), 0 8px 32px rgba(0,0,0,.35);
+}
+.search-input.searching {
+  border-color: var(--gold);
+  box-shadow: inset 0 0 24px rgba(255,210,57,.06), 0 8px 32px rgba(0,0,0,.35);
+}
+.search-input::placeholder { color: var(--muted); opacity: .8; }
+.search-btn {
+  position: absolute; right: 7px; top: 50%; transform: translateY(-50%);
+  font-family: inherit;
+  background: rgba(17,184,191,.14); border: 1px solid rgba(17,184,191,.5);
+  border-radius: 2px; color: var(--aqua);
+  padding: 9px 16px; font-size: 12px; font-weight: 700;
+  letter-spacing: .1em; text-transform: uppercase;
+  cursor: pointer; transition: all .15s; white-space: nowrap;
+  display: flex; align-items: center; gap: 6px;
+}
+.search-btn:hover { background: rgba(17,184,191,.28); box-shadow: 0 0 14px rgba(17,184,191,.35); }
+.search-btn svg { flex-shrink: 0; }
+.search-feedback {
+  text-align: center; font-size: 13px; color: var(--muted);
+  margin-top: 10px; min-height: 20px; transition: opacity .2s;
+  position: relative; z-index: 1;
+}
+.search-feedback.has-results { color: var(--aqua); font-weight: 600; }
+.search-feedback.no-results { color: var(--coral); }
+.search-feedback a { color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+
+/* ── Stats ── */
+.hero-stats {
+  position: relative; z-index: 1;
+  display: flex; justify-content: center; gap: 40px; margin-top: 32px;
+}
+.stat {
+  text-align: center; padding: 10px 18px;
+  border: 1px solid rgba(17,184,191,.18); border-radius: 2px;
+  background: rgba(2,10,18,.55);
+}
+.stat-n { transition: opacity .3s; }
+.stat-n { font-size: 22px; font-weight: 700; color: var(--aqua); text-shadow: 0 0 12px rgba(140,236,238,.4); }
+.stat-l { font-size: 10px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .12em; margin-top: 3px; }
+
+/* ── Boost banner ── */
+.boost-banner {
+  max-width: 620px; margin: 20px auto 0; position: relative; z-index: 1;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  background: linear-gradient(135deg, rgba(255,210,57,.07), rgba(255,109,97,.07));
+  border: 1px solid rgba(255,210,57,.2); border-radius: 12px;
+  padding: 12px 18px; text-decoration: none; transition: all .2s;
+}
+.boost-banner:hover { border-color: rgba(255,210,57,.4); background: linear-gradient(135deg, rgba(255,210,57,.12), rgba(255,109,97,.12)); transform: translateY(-1px); }
+.boost-banner-text { font-size: 13px; color: var(--muted); }
+.boost-banner-text strong { color: var(--gold); }
+.boost-banner-cta { flex-shrink: 0; background: linear-gradient(135deg, var(--gold), var(--coral)); color: #03131f; padding: 6px 14px; border-radius: 6px; font-size: 12px; font-weight: 800; white-space: nowrap; }
+
+/* ── Category pills ── */
+.cats-wrap {
+  position: relative; z-index: 1; margin: 24px 0 0;
+}
+.cats-wrap::after {
+  content: "";
+  position: absolute; right: 0; top: 0; bottom: 0; width: 48px;
+  background: linear-gradient(to right, transparent, var(--bg));
+  pointer-events: none;
+}
+.cats {
+  display: flex; gap: 6px; overflow-x: auto; padding: 4px 48px 8px 0;
+  scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch;
+  scrollbar-width: none; justify-content: center; flex-wrap: wrap;
+}
+.cats::-webkit-scrollbar { display: none; }
+/* On mobile: revert to scroll row, no wrap */
+/* ── Responsive header ── */
+@media (max-width: 860px) {
+  .header { padding: 12px 20px; }
+  .nav-secondary { display: none !important; }
+}
+@media (max-width: 520px) {
+  .header { padding: 10px 16px; }
+  .logo { font-size: 16px; }
+  .logo-mark { width: 24px; height: 24px; font-size: 12px; }
+  .boost-toggle, .nav-tablet { display: none !important; }
+  .header-links .boost-link { font-size: 12px; padding: 6px 10px; }
+  .boost-link .boost-label { display: none; }  /* hide "your site" text on small screens */
+}
+
+@media (max-width: 640px) {
+  .cats { flex-wrap: nowrap; justify-content: flex-start; }
+}
+.cat-btn {
+  font-family: inherit;
+  padding: 7px 13px; border-radius: 2px; font-size: 12px; font-weight: 600;
+  background: rgba(2,10,18,.7); border: 1px solid var(--border); color: var(--muted);
+  cursor: pointer; transition: all .15s; text-transform: lowercase;
+  white-space: nowrap; flex-shrink: 0; scroll-snap-align: start;
+  letter-spacing: .03em;
+  -webkit-tap-highlight-color: transparent;
+}
+.cat-btn::before { content: "["; opacity: .45; margin-right: 4px; }
+.cat-btn::after  { content: "]"; opacity: .45; margin-left: 4px; }
+.cat-btn:hover { border-color: rgba(140,236,238,.35); color: var(--aqua); box-shadow: 0 0 10px rgba(17,184,191,.15); }
+.cat-btn.active { background: rgba(17,184,191,.16); border-color: var(--teal); color: var(--aqua); box-shadow: inset 0 0 12px rgba(17,184,191,.12); }
+.cat-btn-new { border-color: rgba(16,185,129,.3); color: #10b981; }
+.cat-btn-new.active { background: #10b981; border-color: #10b981; color: #03131f; }
+
+/* ── Main ── */
+.main { max-width: 860px; margin: 0 auto; padding: 28px 24px 80px; }
+.results-meta { font-size: 13px; color: var(--muted); margin-bottom: 14px; min-height: 20px; }
+.results { display: flex; flex-direction: column; gap: 8px; }
+
+/* ── Cards ── */
+.card-avatar {
+  width: 38px; height: 38px; border-radius: 10px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px; font-weight: 900; letter-spacing: -.02em;
+  text-transform: uppercase;
+}
+.card-main { flex: 1; min-width: 0; }
+.card-top { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 4px; }
+
+.site-card {
+  background: linear-gradient(180deg, rgba(7,24,40,.9), rgba(5,18,31,.9));
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  transition: border-color .15s, box-shadow .15s;
+  position: relative; overflow: hidden;
+}
+.site-card::before {
+  content: ""; position: absolute; left: 0; top: 0; bottom: 0;
+  width: 2px; background: transparent; transition: background .15s, box-shadow .15s;
+}
+.site-card:hover { border-color: rgba(140,236,238,.35); box-shadow: inset 0 0 30px rgba(17,184,191,.05), 0 0 18px rgba(17,184,191,.12); }
+.site-card:hover::before { background: var(--teal); box-shadow: 0 0 10px var(--teal); }
+.site-card.boosted {
+  border-color: rgba(255,210,57,.5);
+  box-shadow: 0 0 0 1px rgba(255,210,57,.15), 0 4px 20px rgba(255,210,57,.08);
+}
+.site-card.boosted::before { background: var(--gold); width: 4px; }
+
+
+.card-name { font-size: 16px; font-weight: 700; }
+.card-name a { color: var(--text); }
+.card-name a:hover { color: var(--gold); }
+.card-badges { display: flex; gap: 5px; align-items: center; flex-shrink: 0; }
+.badge { padding: 2px 7px; border-radius: 4px; font-size: 10px; font-weight: 800; text-transform: capitalize; letter-spacing: .02em; }
+.badge-cat  { background: rgba(17,184,191,.12); color: var(--teal); }
+.badge-boost { background: rgba(255,210,57,.22); color: var(--gold); font-size: 11px; padding: 3px 9px; border: 1px solid rgba(255,210,57,.3); }
+.badge-llms { background: rgba(140,236,238,.08); color: var(--aqua); }
+
+.card-url {
+  font-size: 12px; color: var(--teal); opacity: .8; margin-bottom: 6px;
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+.card-age {
+  font-size: 11px; color: var(--muted); opacity: .65; font-weight: 500;
+  white-space: nowrap;
+}
+
+
+/* ── Empty / loading ── */
+.empty { text-align: center; padding: 60px 0; color: var(--muted); }
+.empty-icon { font-size: 40px; margin-bottom: 12px; }
+.spinner {
+  width: 32px; height: 32px; margin: 48px auto;
+  border: 2px solid var(--border); border-top-color: var(--teal);
+  border-radius: 50%; animation: spin 1s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes shimmer {
+  0%   { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+.site-card.boosted {
+  background: linear-gradient(
+    105deg,
+    var(--surface) 0%,
+    var(--surface) 40%,
+    rgba(255,210,57,.04) 50%,
+    var(--surface) 60%,
+    var(--surface) 100%
+  );
+  background-size: 200% auto;
+  animation: shimmer 4s linear infinite;
+}
+.card-desc {
+  font-size: 13px; color: #b0ccd8; line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+/* Card action row — Share on X + Copy link */
+.card-actions {
+  display: none; align-items: center; gap: 8px; margin-top: 10px;
+}
+.site-card:hover .card-actions { display: flex; }
+.card-action-btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 10px; border-radius: 5px; font-size: 11px; font-weight: 700;
+  border: 1px solid var(--border); background: var(--surface2);
+  color: var(--muted); cursor: pointer; text-decoration: none;
+  transition: all .15s; white-space: nowrap;
+}
+.card-action-btn:hover { color: var(--text); border-color: rgba(140,236,238,.35); }
+.card-action-btn.share-x:hover { color: #e8f4f8; border-color: rgba(241,245,249,.3); background: rgba(241,245,249,.08); }
+.card-action-btn.copy-link:hover { color: var(--teal); border-color: rgba(17,184,191,.4); }
+/* Message button — only visible in message-mode */
+.card-action-btn.message-builder { display: none; }
+body.message-mode .site-card:hover .card-action-btn.message-builder { display: inline-flex; color: #ffd239; }
+.card-action-btn.message-builder:hover { border-color: rgba(255,210,57,.4) !important; }
+/* Back to top button */
+.back-to-top {
+  position: fixed; bottom: 28px; right: 28px; z-index: 50;
+  width: 42px; height: 42px; border-radius: 50%;
+  background: var(--surface); border: 1px solid var(--border);
+  color: var(--muted); font-size: 18px; cursor: pointer;
+  display: none; align-items: center; justify-content: center;
+  transition: all .2s; box-shadow: 0 4px 16px rgba(0,0,0,.3);
+}
+.back-to-top.visible { display: flex; }
+.back-to-top:hover { border-color: var(--teal); color: var(--teal); transform: translateY(-2px); }
+/* Toast copy notification */
+.copy-toast {
+  position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%) translateY(8px);
+  background: var(--surface2); border: 1px solid rgba(17,184,191,.4);
+  border-radius: 8px; padding: 8px 18px; font-size: 13px; color: var(--teal);
+  opacity: 0; transition: all .2s; pointer-events: none; z-index: 60;
+}
+.copy-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.card-boost-btn {
+  display: none; position: absolute; bottom: 14px; right: 16px;
+  padding: 5px 12px; border-radius: 6px; font-size: 11px; font-weight: 800;
+  background: linear-gradient(135deg, rgba(255,210,57,.15), rgba(255,109,97,.15));
+  border: 1px solid rgba(255,210,57,.4); color: #ffd239;
+  text-decoration: none; transition: all .15s; white-space: nowrap;
+}
+/* Only show boost buttons when boost-mode is active */
+body.boost-mode .site-card:hover .card-boost-btn { display: inline-flex; align-items: center; gap: 4px; }
+.card-boost-btn:hover { background: linear-gradient(135deg, rgba(255,210,57,.3), rgba(255,109,97,.3)); }
+/* Boost toggle button */
+.boost-toggle {
+  display: flex; align-items: center; gap: 6px;
+  padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 700;
+  background: var(--surface); border: 1px solid var(--border);
+  color: var(--muted); cursor: pointer; transition: all .15s;
+  white-space: nowrap;
+}
+.boost-toggle:hover { border-color: rgba(255,210,57,.4); color: var(--gold); }
+body.boost-mode .boost-toggle {
+  background: rgba(255,210,57,.08); border-color: rgba(255,210,57,.4);
+  color: var(--gold);
+}
+.boost-toggle .toggle-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--muted); transition: background .15s;
+}
+body.boost-mode .boost-toggle .toggle-dot {
+  background: var(--gold); box-shadow: 0 0 5px var(--gold);
+}
+
+/* ── Recently Indexed Strip ── */
+.live-strip-wrap {
+  max-width: 860px; margin: 0 auto 0; padding: 12px 24px 0;
+}
+.live-strip-header {
+  display: flex; align-items: center; gap: 8px; margin-bottom: 8px;
+}
+.live-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 0 0 rgba(34,197,94,.5);
+  animation: livePulse 2s ease-in-out infinite;
+  flex-shrink: 0;
+}
+@keyframes livePulse {
+  0%,100% { box-shadow: 0 0 0 0 rgba(34,197,94,.4); }
+  50%      { box-shadow: 0 0 0 5px rgba(34,197,94,0); }
+}
+.live-strip-label {
+  font-size: 11px; font-weight: 800; text-transform: uppercase;
+  letter-spacing: .1em; color: #22c55e;
+}
+.live-strip-label span { color: var(--muted); font-weight: 500; text-transform: none; letter-spacing: 0; }
+.live-strip {
+  display: flex; gap: 8px; overflow-x: auto;
+  padding-bottom: 4px; scrollbar-width: none;
+}
+.live-strip::-webkit-scrollbar { display: none; }
+.live-chip {
+  display: inline-flex; align-items: center; gap: 7px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 8px; padding: 7px 12px;
+  font-size: 12px; color: var(--text); white-space: nowrap;
+  text-decoration: none; transition: border-color .15s, background .15s;
+  flex-shrink: 0;
+}
+.live-chip:hover { border-color: rgba(140,236,238,.35); background: var(--surface2); color: var(--gold); }
+.live-chip-cat {
+  font-size: 10px; color: var(--muted); font-weight: 600;
+}
+.live-chip-age {
+  font-size: 10px; color: var(--muted); opacity: .7;
+}
+
+/* ── Ecosystem Pulse ── */
+.pulse-wrap {
+  max-width: 860px; margin: 18px auto 0; padding: 0 24px;
+}
+.pulse-head {
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 16px;
+  margin-bottom: 12px;
+}
+.pulse-kicker {
+  font-size: 11px; font-weight: 800; text-transform: uppercase;
+  letter-spacing: .1em; color: var(--teal); margin-bottom: 2px;
+}
+.pulse-title {
+  font-size: 20px; line-height: 1.2; font-weight: 900; color: var(--text);
+}
+.pulse-note {
+  font-size: 12px; color: var(--muted); text-align: right; max-width: 300px;
+}
+.pulse-grid {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px; margin-bottom: 10px;
+}
+.pulse-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 13px 14px; min-height: 84px;
+}
+.pulse-value {
+  font-size: 24px; line-height: 1; font-weight: 900; color: var(--aqua);
+  margin-bottom: 8px; font-variant-numeric: tabular-nums;
+}
+.pulse-value.gold { color: var(--gold); }
+.pulse-value.green { color: #22c55e; }
+.pulse-label {
+  font-size: 11px; line-height: 1.35; color: var(--muted);
+  font-weight: 700; text-transform: uppercase; letter-spacing: .05em;
+}
+.pulse-panels {
+  display: grid; grid-template-columns: 1.1fr .9fr; gap: 8px;
+}
+.pulse-panel {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 15px 16px;
+}
+.pulse-panel-title {
+  font-size: 12px; font-weight: 800; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--muted); margin-bottom: 12px;
+}
+.pulse-bars { display: flex; flex-direction: column; gap: 8px; }
+.pulse-bar-row {
+  display: grid; grid-template-columns: 104px 1fr 34px; align-items: center;
+  gap: 9px; font-size: 12px;
+}
+.pulse-bar-name {
+  color: var(--text); font-weight: 700; text-transform: capitalize;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.pulse-bar-track {
+  height: 7px; background: var(--surface2); border-radius: 99px; overflow: hidden;
+}
+.pulse-bar-fill {
+  height: 100%; border-radius: inherit; width: 0;
+  transition: width .5s ease;
+}
+.pulse-bar-count { color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
+.pulse-insight {
+  color: #b0ccd8; font-size: 13px; line-height: 1.55; margin-bottom: 12px;
+}
+.pulse-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.pulse-action {
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 7px 12px; border-radius: 6px; border: 1px solid var(--border);
+  background: var(--surface2); color: var(--aqua); font-size: 12px; font-weight: 800;
+  cursor: pointer; text-decoration: none; transition: all .15s;
+}
+.pulse-action:hover { border-color: rgba(140,236,238,.35); color: var(--gold); }
+
+/* ── Agent-ready directory ── */
+.agent-directory {
+  max-width: 860px; margin: 10px auto 0; padding: 0 24px;
+}
+.agent-directory-inner {
+  border: 1px solid rgba(140,236,238,.16); border-radius: var(--radius);
+  background: linear-gradient(135deg, rgba(17,184,191,.05), rgba(255,210,57,.035));
+  padding: 16px;
+}
+.agent-directory-head {
+  display: flex; justify-content: space-between; align-items: flex-start; gap: 14px;
+  margin-bottom: 12px;
+}
+.agent-directory-title {
+  font-size: 15px; font-weight: 900; color: var(--text); margin-bottom: 4px;
+}
+.agent-directory-sub {
+  font-size: 12px; color: var(--muted); line-height: 1.45;
+}
+.agent-directory-count {
+  flex-shrink: 0; color: var(--gold); font-size: 12px; font-weight: 900;
+  border: 1px solid rgba(255,210,57,.28); border-radius: 999px;
+  padding: 5px 10px; background: rgba(255,210,57,.07);
+}
+.agent-list {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.agent-site {
+  background: rgba(3,17,30,.36); border: 1px solid rgba(140,236,238,.13);
+  border-radius: 8px; padding: 12px; min-width: 0;
+  display: flex; flex-direction: column; gap: 7px;
+}
+.agent-site:hover { border-color: rgba(140,236,238,.32); }
+.agent-site-top {
+  display: flex; justify-content: space-between; gap: 8px; align-items: flex-start;
+}
+.agent-site-name {
+  color: var(--text); font-size: 13px; line-height: 1.25; font-weight: 800;
+  overflow-wrap: anywhere;
+}
+.agent-site-cat {
+  font-size: 10px; color: var(--teal); font-weight: 800;
+  text-transform: capitalize; white-space: nowrap;
+}
+.agent-site-desc {
+  color: var(--muted); font-size: 11px; line-height: 1.45;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.agent-site-links { display: flex; gap: 8px; margin-top: auto; }
+.agent-site-links a, .agent-site-links button {
+  font: inherit; font-size: 11px; font-weight: 800; color: var(--aqua);
+  border: 0; background: transparent; padding: 0; cursor: pointer;
+  text-decoration: none;
+}
+.agent-site-links a:hover, .agent-site-links button:hover { color: var(--gold); }
+.agent-empty {
+  color: var(--muted); font-size: 12px; line-height: 1.5;
+  border: 1px dashed rgba(140,236,238,.22); border-radius: 8px;
+  padding: 14px;
+}
+
+/* ── Site Index Checker ── */
+.index-checker {
+  max-width: 860px; margin: 0 auto 0; padding: 16px 24px 0;
+}
+.index-checker-inner {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 14px 18px;
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+}
+.index-checker-label {
+  font-size: 13px; color: var(--muted); flex-shrink: 0;
+}
+.index-checker-input {
+  flex: 1; min-width: 180px; background: var(--surface2);
+  border: 1px solid var(--border); border-radius: 6px;
+  color: var(--text); font-size: 13px; padding: 7px 12px; outline: none;
+  transition: border-color .15s;
+}
+.index-checker-input:focus { border-color: var(--teal); }
+.index-checker-input::placeholder { color: var(--muted); }
+.index-checker-btn {
+  padding: 7px 16px; border-radius: 6px; font-size: 12px; font-weight: 700;
+  background: var(--teal); border: none; color: #03131f; cursor: pointer;
+  transition: opacity .15s; flex-shrink: 0;
+}
+.index-checker-btn:hover { opacity: .85; }
+.index-checker-result {
+  width: 100%; font-size: 13px; margin-top: 6px; min-height: 18px;
+}
+.checker-found { color: #22c55e; }
+.checker-missing { color: var(--coral); }
+
+/* ── Footer ── */
+/* ── Surprise me ── */
+.surprise-btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 10px 20px; border-radius: 10px; font-size: 13px; font-weight: 700;
+  background: var(--surface); border: 1px solid rgba(123,97,255,.3);
+  color: var(--violet); cursor: pointer; transition: all .2s;
+  position: relative; z-index: 1; margin-top: 16px;
+  animation: surprisePulse 3s ease-in-out infinite;
+}
+.surprise-btn:hover {
+  border-color: var(--violet); background: rgba(123,97,255,.1);
+  transform: translateY(-1px) rotate(-1deg);
+  box-shadow: 0 6px 24px rgba(123,97,255,.2);
+}
+.surprise-btn .dice { display: inline-block; transition: transform .2s; }
+.surprise-btn:hover .dice { transform: rotate(180deg); }
+@keyframes surprisePulse {
+  0%,100% { box-shadow: 0 0 0 0 rgba(123,97,255,0); }
+  50%      { box-shadow: 0 0 0 6px rgba(123,97,255,.08); }
+}
+.surprise-btn .dice { display: inline-block; transition: transform .5s cubic-bezier(.34,1.56,.64,1); }
+footer {
+  text-align: center; padding: 28px 24px;
+  border-top: 1px solid var(--border);
+  font-size: 12px; color: var(--muted);
+}
+footer a { color: var(--muted); }
+footer a:hover { color: var(--aqua); }
+
+/* ── Responsive ── */
+@media (max-width: 640px) {
+  /* header handled by 520px breakpoint above */
+  .hero { padding: 56px 16px 40px; }
+  .hero-stats { gap: 8px; }
+  .boost-banner { flex-direction: column; text-align: center; }
+  .main { padding: 20px 16px 60px; }
+  .pulse-wrap, .agent-directory { padding-left: 16px; padding-right: 16px; }
+  .pulse-head, .agent-directory-head { flex-direction: column; align-items: flex-start; }
+  .pulse-note { text-align: left; max-width: none; }
+  .pulse-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pulse-panels { grid-template-columns: 1fr; }
+  .agent-list { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 1040px) {
+  .aooa-wallet-btn { display: none; }
+}
+
+@media (max-width: 760px) {
+  .aooa-family-bar { padding-inline: 10px; font-size: 10px; }
+  .header { align-items: flex-start; }
+  .header-links { gap: 5px; }
+  .header-links a, .boost-toggle { font-size: 12px; padding: 6px 9px; }
+  .hero-title { font-size: clamp(36px, 11vw, 54px); }
+  .hero-sub { max-width: 34rem; margin-inline: auto; font-size: 15px; }
+  .sonar { width: min(600px, 150vw); top: 42%; }
+  .site-card { padding: 14px 16px; }
+  .card-top { gap: 10px; }
+  .card-badges { flex-wrap: wrap; }
+  .pulse-card { min-height: 76px; padding: 12px; }
+  .pulse-value { font-size: 22px; }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .card-actions { display: flex; flex-wrap: wrap; }
+  body.message-mode .card-action-btn.message-builder { display: inline-flex; color: #ffd239; }
+  body.boost-mode .card-boost-btn {
+    position: static;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin: 10px 0 0 50px;
+  }
+}
+
+@media (max-width: 520px) {
+  .header { align-items: center; gap: 8px; }
+  .logo { font-size: 14px; gap: 8px; }
+  .logo img { width: 26px !important; height: 26px !important; border-radius: 7px !important; }
+  .header-links { flex: 1; }
+  .header-links a { padding: 6px 8px; }
+  .hero { padding: 44px 14px 34px; }
+  .hero-eyebrow { font-size: 10px; max-width: 100%; white-space: normal; justify-content: center; }
+  .hero-title { font-size: clamp(34px, 13vw, 46px); }
+  .hero-sub { font-size: 14px; line-height: 1.45; margin-bottom: 28px; }
+  .search-wrap { display: grid; gap: 9px; }
+  .search-wrap::before { top: 26px; }
+  .search-input { padding: 15px 16px 15px 40px; font-size: 14px; }
+  .search-btn {
+    position: static;
+    transform: none;
+    width: 100%;
+    justify-content: center;
+    min-height: 44px;
+  }
+  .surprise-btn { width: 100%; justify-content: center; padding-inline: 12px; }
+  .cats-wrap::after { width: 30px; }
+  .cats { padding-right: 34px; }
+  .hero-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    margin-top: 24px;
+  }
+  .stat { padding: 9px 6px; }
+  .stat-n { font-size: 18px; }
+  .stat-l { font-size: 9px; letter-spacing: .06em; }
+  .live-strip-wrap, .pulse-wrap, .agent-directory, .index-checker { padding-inline: 14px; }
+  .pulse-head { gap: 8px; }
+  .pulse-title { font-size: 18px; }
+  .pulse-grid { grid-template-columns: 1fr; }
+  .pulse-bar-row { grid-template-columns: 86px 1fr 30px; gap: 7px; }
+  .agent-directory-inner { padding: 14px; }
+  .agent-site-top { flex-direction: column; gap: 4px; }
+  .agent-site-cat { white-space: normal; }
+  .index-checker-inner { padding: 12px; }
+  .index-checker-input, .index-checker-btn { flex: 1 1 100%; }
+  .boost-banner { padding: 14px; border-radius: 8px; }
+  .back-to-top { right: 14px; bottom: 14px; width: 38px; height: 38px; }
+  #sealedmail-modal { padding: 14px !important; }
+  #sealedmail-modal > div { padding: 22px !important; max-height: calc(100vh - 28px); overflow: auto; }
+  #sealedmail-modal > div > div:last-of-type { flex-direction: column; }
+}
+
+@media (max-width: 380px) {
+  .header { flex-wrap: wrap; }
+  .header-links { justify-content: flex-start; width: 100%; }
+  .hero-title { font-size: 32px; }
+  .hero-stats { grid-template-columns: 1fr; }
+  .card-top { align-items: flex-start; }
+  .card-avatar { width: 34px; height: 34px; border-radius: 8px; }
+  .card-name { font-size: 15px; }
+  body.boost-mode .card-boost-btn { margin-left: 44px; }
+  .pulse-bar-row { grid-template-columns: 1fr 54px; }
+  .pulse-bar-track { grid-column: 1 / -1; grid-row: 2; }
+  .pulse-bar-count { grid-column: 2; grid-row: 1; }
+}
+</style>
+</head>
+<body>
+
+<!-- ── aOOa Family Bar ── -->
+<div class="aooa-family-bar" role="banner" aria-label="aOOa ecosystem">
+  <strong>The Ancient Order Of Absurdity built:</strong><span class="sep">·</span><a href="https://waloogle.wal.app" target="_blank" rel="noopener">Waloogle</a> — search the decentralised web<span class="sep">·</span><a href="https://sealedmail.wal.app" target="_blank" rel="noopener">SealedMail</a> — talk on it privately<span class="sep">·</span><a href="https://mantraray.wal.app" target="_blank" rel="noopener">MantraRay</a> — run your community on it<span class="sep">·</span><a href="https://absurdity.wal.app" target="_blank" rel="noopener">aOOa</a> — your seat at the table
+</div>
+
+<header class="header">
+  <div class="logo">
+    <img src="waloogle_walrus_logo_refined.png" alt="Waloogle" style="width:32px;height:32px;border-radius:8px;flex-shrink:0;object-fit:cover">
+    Waloogle
+  </div>
+  <nav class="header-links">
+    <a href="#" onclick="showAll(); return false" class="nav-secondary">Browse all</a>
+    <a href="about.html" class="nav-secondary">About</a>
+    <a href="https://absurdity.wal.app" target="_blank" rel="noopener" class="nav-secondary">Built by aOOa</a>
+    <button class="boost-toggle nav-tablet" id="boost-toggle-btn" onclick="toggleBoostMode()" title="Show boost buttons on search results">
+      <span class="toggle-dot"></span>⚡ Boost mode
+    </button>
+    <a href="build.html" class="boost-link" style="border-color:rgba(255,210,57,.45);">🛠 Build<span class="boost-label"> your page — $19</span></a>
+    <a href="claim.html" class="boost-link">🏷 Claim<span class="boost-label"> your site</span></a>
+    <a href="boost.html" class="boost-link">⚡ Boost<span class="boost-label"> your site</span></a>
+    <a href="https://sealedmail.wal.app/app" target="_blank" rel="noopener" class="aooa-wallet-btn">🔗 Open SealedMail</a>
+  </nav>
+</header>
+
+<section class="hero crt-flicker">
+  <div class="sonar" aria-hidden="true"></div>
+  <div class="signal-lines" aria-hidden="true"><span></span><span></span><span></span></div>
+
+  <div class="hero-eyebrow">Sonar array · online</div>
+  <h1 class="hero-title">Search the<br><span class="grad">Walrus Network</span></h1>
+  <p class="hero-sub" id="hero-sub">Every website on the decentralised Walrus network, on one scope — swept daily</p>
+
+  <div class="search-wrap">
+    <input class="search-input" id="q" type="search" placeholder="ping the deep…" autocomplete="off" autofocus>
+    <button class="search-btn" onclick="runSearch(document.getElementById('q').value)" aria-label="Search">
+      Ping
+    </button>
+  </div>
+  <div class="search-feedback" id="search-feedback"></div>
+
+
+
+  <div style="position:relative;z-index:1;text-align:center;margin-top:20px">
+    <button class="surprise-btn" onclick="surpriseMe()">
+      <span class="dice">🎲</span> Take me somewhere strange
+    </button>
+  </div>
+  <div class="cats-wrap"><div class="cats" id="cats"></div></div>
+
+  <div class="hero-stats">
+    <div class="stat"><div class="stat-n" id="stat-total">—</div><div class="stat-l">Sites indexed</div></div>
+    <div class="stat"><div class="stat-n" id="stat-cats">—</div><div class="stat-l">Categories</div></div>
+    <div class="stat"><div class="stat-n" id="stat-fresh">—</div><div class="stat-l">Index updated</div></div>
+  </div>
+</section>
+
+<div class="live-strip-wrap" id="live-strip-wrap" style="display:none">
+  <div class="live-strip-header">
+    <span class="live-dot"></span>
+    <span class="live-strip-label">Recently indexed <span id="live-strip-subtitle"></span></span>
+  </div>
+  <div class="live-strip" id="live-strip"></div>
+</div>
+
+<section class="pulse-wrap" aria-labelledby="pulse-title">
+  <div class="pulse-head">
+    <div>
+      <div class="pulse-kicker">Ecosystem Pulse</div>
+      <h2 class="pulse-title" id="pulse-title">The Walrus web at a glance</h2>
+    </div>
+    <p class="pulse-note" id="pulse-note">Live numbers from the current Waloogle index.</p>
+  </div>
+  <div class="pulse-grid" id="pulse-grid">
+    <div class="pulse-card"><div class="pulse-value">--</div><div class="pulse-label">Loading pulse</div></div>
+  </div>
+  <div class="pulse-panels">
+    <div class="pulse-panel">
+      <div class="pulse-panel-title">Category map</div>
+      <div class="pulse-bars" id="pulse-bars"></div>
+    </div>
+    <div class="pulse-panel">
+      <div class="pulse-panel-title">Builder signal</div>
+      <p class="pulse-insight" id="pulse-insight">Reading the index...</p>
+      <div class="pulse-actions">
+        <button class="pulse-action" onclick="showAgentReady()">View agent-ready sites</button>
+        <a class="pulse-action" href="about.html">Get listed</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="agent-directory" aria-labelledby="agent-directory-title">
+  <div class="agent-directory-inner">
+    <div class="agent-directory-head">
+      <div>
+        <h2 class="agent-directory-title" id="agent-directory-title">Agent-Ready Directory</h2>
+        <p class="agent-directory-sub">Sites with llms.txt detected. These are easiest for AI agents and search tools to understand.</p>
+      </div>
+      <div class="agent-directory-count" id="agent-directory-count">-- ready</div>
+    </div>
+    <div class="agent-list" id="agent-list"></div>
+  </div>
+</section>
+
+<main class="main" id="results-section">
+  <div class="results-meta" id="results-meta"></div>
+  <div class="results" id="results"><div class="spinner"></div></div>
+</main>
+
+<div style="max-width:860px;margin:0 auto 0;padding:0 24px 16px">
+  <div class="index-checker">
+    <div class="index-checker-inner">
+      <span class="index-checker-label">Is your site indexed?</span>
+      <input class="index-checker-input" id="checker-input" type="text" placeholder="e.g. myproject.wal.app or mysite.sui" autocomplete="off">
+      <button class="index-checker-btn" onclick="checkIndexed()">Check</button>
+      <div class="index-checker-result" id="checker-result"></div>
+    </div>
+  </div>
+</div>
+
+<div style="max-width:860px;margin:0 auto 40px;padding:0 24px">
+  <a href="boost.html" class="boost-banner" style="max-width:100%">
+    <span class="boost-banner-text">
+      <strong>Is your site missing or buried?</strong> Boost it to the top of every relevant search. One transaction. Permanent on-chain record.
+    </span>
+    <span class="boost-banner-cta">Boost your site →</span>
+  </a>
+</div>
+<!-- SealedMail messaging modal -->
+<div id="sealedmail-modal" style="display:none;position:fixed;inset:0;z-index:200;background:rgba(3,17,30,.85);backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:24px">
+  <div style="background:#071828;border:1px solid rgba(140,236,238,.2);border-radius:16px;max-width:480px;width:100%;padding:32px;position:relative">
+    <button onclick="document.getElementById('sealedmail-modal').style.display='none'" style="position:absolute;top:16px;right:16px;background:none;border:none;color:#6a8a9a;font-size:20px;cursor:pointer;line-height:1">×</button>
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px">
+      <img src="https://waloogle.wal.app/waloogle_walrus_logo_refined.png" style="width:36px;height:36px;border-radius:8px">
+      <div>
+        <div style="font-size:16px;font-weight:700;color:#e8f4f8">Message builders via SealedMail</div>
+        <div style="font-size:12px;color:#6a8a9a">Wallet-to-wallet messaging on Sui</div>
+      </div>
+    </div>
+    <p style="color:#b0ccd8;font-size:14px;line-height:1.65;margin-bottom:14px">Enabling this adds a <strong style="color:#ffd239">✉ Message</strong> button to every search result card. Clicking it opens SealedMail with the builder's site pre-filled as context.</p>
+    <div style="background:rgba(255,210,57,.06);border:1px solid rgba(255,210,57,.2);border-radius:8px;padding:12px 16px;margin-bottom:20px">
+      <p style="color:#ffd239;font-size:13px;font-weight:700;margin-bottom:4px">⚠️ This only works if the site owner has set up SealedMail</p>
+      <p style="color:#6a8a9a;font-size:12px;line-height:1.5">Most builders haven't set up an inbox yet. You'll land in the app — you can try sending to any Sui wallet address, but there's no guarantee they'll see it if they haven't configured their price.</p>
+    </div>
+    <div style="display:flex;gap:10px">
+      <button onclick="enableMessageMode()" style="flex:1;padding:12px;border-radius:8px;background:linear-gradient(135deg,rgba(255,210,57,.2),rgba(255,109,97,.15));border:1px solid rgba(255,210,57,.4);color:#ffd239;font-weight:700;cursor:pointer;font-size:14px">Enable anyway</button>
+      <a href="https://sealedmail.wal.app" target="_blank" rel="noopener" style="flex:1;padding:12px;border-radius:8px;background:rgba(17,184,191,.1);border:1px solid rgba(17,184,191,.3);color:#11b8bf;font-weight:700;cursor:pointer;font-size:14px;text-decoration:none;display:flex;align-items:center;justify-content:center">Set up SealedMail →</a>
+    </div>
+    <p style="text-align:center;margin-top:12px;font-size:11px;color:#4a6a7a">SealedMail is free to set up &middot; <a href="https://sealedmail.wal.app" target="_blank" style="color:#4a6a7a">sealedmail.wal.app</a></p>
+  </div>
+</div>
+
+<button class="back-to-top" id="back-to-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Back to top">↑</button>
+<div class="copy-toast" id="copy-toast">Link copied ✓</div>
+<footer>
+  <p style="margin-bottom:8px">This website is permanent and censorship-resistant — it lives on Walrus decentralised storage. No company can take it down. <a href="https://suiscan.xyz/mainnet/object/0xd1acbdcc144e5407133ca3424018db7ef79f627957afd14399a3da9ef1835455" target="_blank" rel="noopener" style="color:var(--teal)">Verify on-chain ↗</a> &middot; <a href="https://sealedmail.wal.app" target="_blank" rel="noopener" style="color:var(--muted)">Message builders via SealedMail ✉</a></p>
+  <div style="margin-bottom:16px;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap">
+    <button onclick="document.getElementById('sealedmail-modal').style.display='flex'" style="display:inline-flex;align-items:center;gap:7px;padding:7px 16px;border-radius:6px;background:rgba(255,210,57,.06);border:1px solid rgba(255,210,57,.2);color:#6a8a9a;font-size:12px;font-weight:700;cursor:pointer;transition:all .15s" onmouseover="this.style.borderColor='rgba(255,210,57,.4)';this.style.color='#ffd239'" onmouseout="this.style.borderColor='rgba(255,210,57,.2)';this.style.color='#6a8a9a'">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 8l10 7 10-7"/></svg>
+      Message builders via SealedMail
+    </button>
+  </div>
+  <p>Waloogle indexes the Walrus decentralised web &middot; <a href="https://absurdity.wal.app" target="_blank" rel="noopener">Built by the Ancient Order Of Absurdity</a> &middot; <a href="about.html">About</a> &middot; <a href="build.html">🛠 Build</a> &middot; <a href="claim.html">🏷 Claim</a> &middot; <a href="boost.html">⚡ Boost</a></p>
+  <div class="aooa-chain-indicator">
+    This page lives on Walrus — permanent, decentralised, censorship-resistant. &nbsp;·&nbsp;
+    <a href="https://suiscan.xyz/mainnet/object/0xd1acbdcc144e5407133ca3424018db7ef79f627957afd14399a3da9ef1835455" target="_blank" rel="noopener">Verify on-chain ↗</a>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/minisearch@7/dist/umd/index.min.js"></script>
+<script>
+// ── On-chain index resolution ─────────────────────────────────────────────────
+// Resolution order:
+//   1. Read blob ID from WaloogleIndex Sui object (on-chain source of truth)
+//   2. Fetch that blob from a Walrus aggregator
+//   3. Fall back to local index.json (bundled with the site at deploy time)
+
+const WALOOGLE_INDEX_ID   = "0x3edf08ccba1ac0c8cb7700b3db20957ffb7cca97f3f5940ba95a42d7c3d3c990";
+const SUI_RPC             = "https://fullnode.mainnet.sui.io:443";
+// Public Walrus aggregators — tried in order until one succeeds
+const WALRUS_AGGREGATORS  = [
+  "https://aggregator.walrus-mainnet.walrus.space",
+  "https://walrus-mainnet-aggregator.nodeinfra.com",
+  "https://aggregator.walrus.space",
+];
+
+async function fetchBlobIdFromChain() {
+  const body = JSON.stringify({
+    jsonrpc: "2.0", id: 1,
+    method: "sui_getObject",
+    params: [WALOOGLE_INDEX_ID, { showContent: true }],
+  });
+  const r = await fetch(SUI_RPC, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body,
+    signal: AbortSignal.timeout(8_000),
+  });
+  const json = await r.json();
+  // index_blob_id is stored as vector<u8> — the RPC returns it as an array of numbers
+  // We convert those bytes back to a UTF-8 string (the original blob ID string)
+  const fields = json?.result?.data?.content?.fields;
+  if (!fields) throw new Error("WaloogleIndex object not found or no content");
+  const rawBlobId = fields.index_blob_id;
+  if (!rawBlobId || rawBlobId.length === 0) throw new Error("index_blob_id is empty — index not yet published on-chain");
+  // rawBlobId is an array of byte values
+  return new TextDecoder().decode(new Uint8Array(rawBlobId));
+}
+
+async function fetchBlobFromWalrus(blobId) {
+  for (const base of WALRUS_AGGREGATORS) {
+    try {
+      const url = `${base}/v1/blobs/${encodeURIComponent(blobId)}`;
+      const r = await fetch(url, { signal: AbortSignal.timeout(15_000) });
+      if (!r.ok) continue;
+      const text = await r.text();
+      if (text.trim().startsWith("[") || text.trim().startsWith("{")) return text;
+    } catch {}
+  }
+  throw new Error(`Could not fetch blob ${blobId} from any Walrus aggregator`);
+}
+
+async function resolveIndexUrl() {
+  // 1. Try on-chain → Walrus (live, always up-to-date)
+  try {
+    const blobId = await fetchBlobIdFromChain();
+    const text = await fetchBlobFromWalrus(blobId);
+    console.log(`[Waloogle] Loaded index from Walrus blob: ${blobId}`);
+    return { url: `walrus://${blobId}`, text };
+  } catch (e) {
+    console.warn(`[Waloogle] On-chain/Walrus load failed (${e.message}), falling back to bundled index.json`);
+  }
+
+  // 2. Fall back to bundled index.json (deployed alongside the site)
+  try {
+    const r = await fetch("index.json");
+    if (r.ok) {
+      const text = await r.text();
+      if (text.trim().startsWith("[") || text.trim().startsWith("{")) {
+        console.log("[Waloogle] Loaded bundled index.json (fallback)");
+        return { url: "index.json", text };
+      }
+    }
+  } catch {}
+
+  // 3. Dev fallback
+  return { url: "../crawler/output/index.json", text: null };
+}
+
+// ── Live boost overlay ────────────────────────────────────────────────────────
+// Boosts are paid on-chain (BoostCreated events). The crawler bakes them into
+// the index blob, but that only updates at crawl time. To make a paid boost
+// visible within seconds, we query the events live and overlay them on the
+// loaded index. Cached in sessionStorage (5 min) — busted by ?boosted=<siteId>.
+const BOOST_PACKAGE = "0x5909888b4a96e7ff866abfb14b71c920c56589ec3147c7e2c27a4a952668df4f";
+
+async function suiRpcCall(method, params) {
+  const r = await fetch(SUI_RPC, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
+    signal: AbortSignal.timeout(8_000),
+  });
+  const json = await r.json();
+  if (json.error) throw new Error(`RPC ${method}: ${json.error.message}`);
+  return json.result;
+}
+
+function showBoostToast(msg) {
+  const toast = document.getElementById("copy-toast");
+  if (!toast) return;
+  toast.textContent = msg;
+  toast.classList.add("show");
+  setTimeout(() => { toast.classList.remove("show"); toast.textContent = "Link copied ✓"; }, 6000);
+}
+
+async function fetchLiveBoosts() {
+  try {
+    const bust = new URLSearchParams(location.search).has("boosted");
+    if (!bust) {
+      try {
+        const cached = JSON.parse(sessionStorage.getItem("wlg_live_boosts") || "null");
+        if (cached && Date.now() - cached.at < 5 * 60 * 1000) return cached.map;
+      } catch {}
+    }
+    const sys = await suiRpcCall("suix_getLatestSuiSystemState", []);
+    const currentEpoch    = parseInt(sys.epoch, 10);
+    const epochStartMs    = parseInt(sys.epochStartTimestampMs, 10);
+    const epochDurationMs = parseInt(sys.epochDurationMs, 10);
+    const map = {};
+    let cursor = null, pages = 0;
+    do {
+      const res = await suiRpcCall("suix_queryEvents", [
+        { MoveEventType: `${BOOST_PACKAGE}::waloogle::BoostCreated` }, cursor, 50, false,
+      ]);
+      for (const ev of res.data) {
+        const f = ev.parsedJson;
+        const until = epochStartMs + (parseInt(f.expires_epoch, 10) - currentEpoch) * epochDurationMs;
+        if (!map[f.site_object_id] || until > map[f.site_object_id]) map[f.site_object_id] = until;
+      }
+      cursor = res.hasNextPage ? res.nextCursor : null;
+    } while (cursor && ++pages < 40);
+    try { sessionStorage.setItem("wlg_live_boosts", JSON.stringify({ at: Date.now(), map })); } catch {}
+    return map;
+  } catch (e) {
+    console.warn(`[Waloogle] Live boost fetch failed (${e.message}) — using index values only`);
+    return {};
+  }
+}
+
+const CAT_ICONS = { defi:"💱", gaming:"🎮", social:"💬", infrastructure:"⚙️", entertainment:"🎭", dao:"🏛️", portfolio:"👤", education:"📚", forms:"📝", tools:"🛠️", storage:"🗄️", other:"🌐", anonymous:"👁️" };
+const CAT_COLORS = { defi:"#11b8bf", gaming:"#ff6d61", social:"#7b61ff", infrastructure:"#ffd239", entertainment:"#ff8c42", dao:"#4ecdc4", portfolio:"#a8e6cf", education:"#c3b1e1", forms:"#f06595", tools:"#3fa7d6", storage:"#5c7cfa", other:"#4a6a7a", anonymous:"#888888" };
+
+let ms = null, allSites = [], activeCategory = null, searchDebounce = null;
+
+function setSearchFeedback(text, type) {
+  const el = document.getElementById("search-feedback");
+  if (!el) return;
+  el.textContent = text;
+  el.className = "search-feedback" + (type ? " " + type : "");
+}
+
+// ── Relative time ────────────────────────────────────────────────────────────
+function timeAgo(ts) {
+  if (!ts) return "";
+  const secs = Math.floor(Date.now() / 1000) - ts;
+  if (secs < 86400)     return "today";
+  if (secs < 86400 * 2) return "yesterday";
+  if (secs < 86400 * 7) return `${Math.floor(secs / 86400)}d ago`;
+  if (secs < 86400 * 30) return `${Math.floor(secs / 86400 / 7)}w ago`;
+  if (secs < 86400 * 365) return `${Math.floor(secs / 86400 / 30)}mo ago`;
+  return `${Math.floor(secs / 86400 / 365)}y ago`;
+}
+
+// ── Animated counter ─────────────────────────────────────────────────────────
+function countUp(id, target, duration) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const start = performance.now();
+  function frame(now) {
+    const progress = Math.min((now - start) / duration, 1);
+    // ease-out cubic
+    const eased = 1 - Math.pow(1 - progress, 3);
+    el.textContent = Math.round(eased * target);
+    if (progress < 1) requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
+function updateCategoryButtons() {
+  document.querySelectorAll(".cat-btn").forEach(btn => {
+    btn.classList.toggle("active", (btn.dataset.cat || "") === (activeCategory || ""));
+  });
+}
+
+async function boot() {
+  const [{ url, text: pre }, liveBoosts] = await Promise.all([resolveIndexUrl(), fetchLiveBoosts()]);
+  const text = pre ?? await fetch(url).then(r => r.text());
+  allSites = JSON.parse(text);
+
+  // Overlay live on-chain boosts (newer than whatever the index blob has)
+  let liveApplied = 0;
+  for (const s of allSites) {
+    const lb = liveBoosts[s.object_id];
+    if (lb && (!s.boosted_until || lb > s.boosted_until)) { s.boosted_until = lb; liveApplied++; }
+  }
+  if (liveApplied) console.log(`[Waloogle] Applied ${liveApplied} live boost(s) from chain`);
+
+  // Arriving from a successful boost payment? Confirm it's visible.
+  const boostedParam = new URLSearchParams(location.search).get("boosted");
+  if (boostedParam) {
+    const hit = allSites.find(s => s.object_id === boostedParam && s.boosted_until && s.boosted_until > Date.now());
+    showBoostToast(hit
+      ? `⚡ Boost live — ${hit.name || "your site"} now ranks top of its results`
+      : "⚡ Payment received — your boost will appear within a minute (refresh if needed)");
+    history.replaceState(null, "", location.pathname); // clean the URL
+  }
+
+  ms = new MiniSearch({
+    fields: ["name", "title", "description", "h1", "body_text", "category"],
+    storeFields: ["object_id","name","url","title","description","category","has_llms","boosted_until","first_seen"],
+    searchOptions: { boost: { name: 4, title: 3, description: 2, category: 5 }, fuzzy: 0.2, prefix: true },
+  });
+  ms.addAll(allSites.map((s, i) => ({ ...s, id: i })));
+  startRotatingPlaceholder(allSites);
+
+  const namedSites = allSites.filter(s => s.category !== "anonymous");
+  const anonCount  = allSites.length - namedSites.length;
+  const cats = [...new Set(allSites.map(s => s.category))];
+
+  // Populate hero subtitle dynamically so it never goes stale after a crawl
+  const heroSub = document.getElementById("hero-sub");
+  if (heroSub && namedSites.length) {
+    const anonPart = anonCount > 0 ? `, ${anonCount.toLocaleString()} discovered on-chain` : "";
+    heroSub.textContent = `${namedSites.length} sites indexed${anonPart} — every website on the Walrus network, on one scope. The sweep continues daily.`;
+  }
+
+  countUp("stat-total", namedSites.length, 900); // named/indexed only — anonymous shown via their own category
+  countUp("stat-cats", cats.length, 600);
+  const maxCrawled = Math.max(...allSites.map(s => s.last_crawled || 0));
+  const freshEl = document.getElementById('stat-fresh');
+  if (maxCrawled && freshEl) freshEl.textContent = timeAgo(maxCrawled);
+  // Live freshness: most recently crawled timestamp across all sites
+
+  const catCounts = {};
+  allSites.forEach(s => { catCounts[s.category] = (catCounts[s.category] || 0) + 1; });
+  const catsEl = document.getElementById("cats");
+
+  const allBtn = document.createElement("button");
+  allBtn.className = "cat-btn active";
+  allBtn.dataset.cat = "";
+  allBtn.textContent = "All";
+  allBtn.onclick = () => { activeCategory = null; updateCategoryButtons(); runSearch(); };
+  catsEl.appendChild(allBtn);
+
+  // "New" pill — sites indexed in the last 14 days
+  const fourteenDaysAgo = Math.floor(Date.now() / 1000) - 14 * 86400;
+  const newCount = allSites.filter(s => (s.first_seen || 0) >= fourteenDaysAgo).length;
+  if (newCount > 0) {
+    const newBtn = document.createElement("button");
+    newBtn.className = "cat-btn cat-btn-new";
+    newBtn.dataset.cat = "__new__";
+    newBtn.innerHTML = `🆕 New <span style="opacity:.6;font-size:10px">${newCount}</span>`;
+    newBtn.onclick = () => {
+      activeCategory = "__new__";
+      updateCategoryButtons();
+      runSearch();
+    };
+    catsEl.appendChild(newBtn);
+  }
+
+  const agentReadyCount = allSites.filter(s => s.category !== "anonymous" && s.has_llms).length;
+  if (agentReadyCount > 0) {
+    const agentBtn = document.createElement("button");
+    agentBtn.className = "cat-btn";
+    agentBtn.dataset.cat = "__agent__";
+    agentBtn.innerHTML = `Agent-ready <span style="opacity:.6;font-size:10px">${agentReadyCount}</span>`;
+    agentBtn.onclick = () => {
+      activeCategory = "__agent__";
+      updateCategoryButtons();
+      runSearch();
+    };
+    catsEl.appendChild(agentBtn);
+  }
+
+  Object.entries(catCounts).sort((a,b) => b[1]-a[1]).forEach(([cat, n]) => {
+    const btn = document.createElement("button");
+    btn.className = "cat-btn";
+    btn.dataset.cat = cat;
+    btn.textContent = `${CAT_ICONS[cat]||"🌐"} ${cat} ${n}`;
+    btn.onclick = () => { activeCategory = cat; updateCategoryButtons(); runSearch(); };
+    catsEl.appendChild(btn);
+  });
+
+  const qEl = document.getElementById("q");
+
+  qEl.addEventListener("input", e => {
+    clearTimeout(searchDebounce);
+    const val = e.target.value;
+    // Show searching pulse immediately
+    if (val.trim()) {
+      qEl.classList.add("searching");
+      setSearchFeedback("pinging the deep…", "");
+    } else {
+      qEl.classList.remove("searching");
+      setSearchFeedback("", "");
+    }
+    searchDebounce = setTimeout(() => {
+      qEl.classList.remove("searching");
+      runSearch(val);
+    }, 180);
+  });
+
+  qEl.addEventListener("keydown", e => {
+    if (e.key === "Enter") {
+      clearTimeout(searchDebounce);
+      qEl.classList.remove("searching");
+      runSearch(qEl.value);
+    }
+  });
+
+  const params = new URLSearchParams(location.search);
+  const qParam = params.get("q");
+  const catParam = params.get("cat");
+  if (qParam) qEl.value = qParam;
+  if (catParam) activeCategory = catParam;
+  updateCategoryButtons();
+
+  if (qEl.value.trim() || activeCategory) runSearch(qEl.value.trim());
+  else showRecent();
+  renderLiveStrip(allSites);
+  renderEcosystemPulse(allSites);
+}
+
+function formatCount(n) {
+  return Number(n || 0).toLocaleString();
+}
+
+function escapeHtml(value) {
+  return String(value || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function getAgentReadySites() {
+  return allSites
+    .filter(s => s.category !== "anonymous" && s.has_llms)
+    .sort((a, b) => {
+      const aBoost = a.boosted_until && a.boosted_until > Date.now();
+      const bBoost = b.boosted_until && b.boosted_until > Date.now();
+      if (aBoost && !bBoost) return -1;
+      if (!aBoost && bBoost) return 1;
+      return (b.first_seen || 0) - (a.first_seen || 0);
+    });
+}
+
+function renderEcosystemPulse(sites) {
+  const named = sites.filter(s => s.category !== "anonymous");
+  const anonymous = sites.length - named.length;
+  const agentReady = named.filter(s => s.has_llms);
+  const boosted = named.filter(s => s.boosted_until && s.boosted_until > Date.now());
+  const catCounts = {};
+  named.forEach(s => { catCounts[s.category] = (catCounts[s.category] || 0) + 1; });
+  const sortedCats = Object.entries(catCounts).sort((a, b) => b[1] - a[1]);
+  const topCat = sortedCats[0] || ["other", 0];
+  const openLane = sortedCats
+    .filter(([cat]) => cat !== "other")
+    .sort((a, b) => a[1] - b[1])[0] || topCat;
+  const maxCat = Math.max(...sortedCats.map(([, n]) => n), 1);
+
+  const pulseGrid = document.getElementById("pulse-grid");
+  if (pulseGrid) {
+    pulseGrid.innerHTML = [
+      { value: sites.length, label: "On-chain site objects" },
+      { value: named.length, label: "Reachable named sites" },
+      { value: anonymous, label: "On-chain only" },
+      { value: agentReady.length, label: "Agent-ready sites", tone: "gold" },
+    ].map(item => `<div class="pulse-card">
+      <div class="pulse-value ${item.tone || ""}">${formatCount(item.value)}</div>
+      <div class="pulse-label">${item.label}</div>
+    </div>`).join("");
+  }
+
+  const pulseBars = document.getElementById("pulse-bars");
+  if (pulseBars) {
+    pulseBars.innerHTML = sortedCats.slice(0, 7).map(([cat, count]) => {
+      const col = CAT_COLORS[cat] || "#4a6a7a";
+      const width = Math.max(6, Math.round((count / maxCat) * 100));
+      return `<div class="pulse-bar-row">
+        <div class="pulse-bar-name">${escapeHtml(cat)}</div>
+        <div class="pulse-bar-track"><div class="pulse-bar-fill" style="width:${width}%;background:${col}"></div></div>
+        <div class="pulse-bar-count">${count}</div>
+      </div>`;
+    }).join("");
+  }
+
+  const note = document.getElementById("pulse-note");
+  if (note) {
+    const maxCrawled = Math.max(...sites.map(s => s.last_crawled || 0));
+    note.textContent = maxCrawled ? `Last crawl ${timeAgo(maxCrawled)} from the active Walrus index.` : "Live numbers from the current Waloogle index.";
+  }
+
+  const insight = document.getElementById("pulse-insight");
+  if (insight) {
+    const anonPct = sites.length ? Math.round((anonymous / sites.length) * 100) : 0;
+    insight.innerHTML = `${formatCount(anonymous)} sites, about ${anonPct}% of the index, exist on-chain without a reachable wal.app name. The busiest named lane is <strong style="color:var(--aqua);text-transform:capitalize">${escapeHtml(topCat[0])}</strong>; the most open lane is <strong style="color:var(--gold);text-transform:capitalize">${escapeHtml(openLane[0])}</strong>. ${boosted.length ? `${boosted.length} boosted site${boosted.length === 1 ? "" : "s"} currently lead results.` : "No boosted sites are active right now."}`;
+  }
+
+  renderAgentDirectory(agentReady);
+}
+
+function renderAgentDirectory(agentReady) {
+  const count = document.getElementById("agent-directory-count");
+  if (count) count.textContent = `${agentReady.length} ready`;
+  const list = document.getElementById("agent-list");
+  if (!list) return;
+
+  if (!agentReady.length) {
+    list.innerHTML = `<div class="agent-empty">No sites in the current index expose llms.txt yet. Add llms.txt to your Walrus site root to become easier for agents to understand.</div>`;
+    return;
+  }
+
+  list.innerHTML = agentReady.slice(0, 6).map(site => {
+    const rawName = site.name || site.title || site.url;
+    const name = escapeHtml(rawName);
+    const desc = escapeHtml(site.description || "Machine-readable site context detected.");
+    const cat = escapeHtml(site.category || "other");
+    const url = escapeHtml(site.url);
+    const searchUrl = `?q=${encodeURIComponent(rawName)}`;
+    return `<article class="agent-site">
+      <div class="agent-site-top">
+        <a class="agent-site-name" href="${url}" target="_blank" rel="noopener">${name}</a>
+        <span class="agent-site-cat">${cat}</span>
+      </div>
+      <p class="agent-site-desc">${desc}</p>
+      <div class="agent-site-links">
+        <a href="${url}/llms.txt" target="_blank" rel="noopener">llms.txt</a>
+        <a href="${searchUrl}">Search</a>
+      </div>
+    </article>`;
+  }).join("");
+}
+
+function renderLiveStrip(sites) {
+  const recent = [...sites]
+    .filter(s => s.first_seen)
+    .filter(s => s.category !== "anonymous")
+    .sort((a, b) => b.first_seen - a.first_seen)
+    .slice(0, 10);
+  if (!recent.length) return;
+
+  const stripWrap = document.getElementById('live-strip-wrap');
+  const strip = document.getElementById('live-strip');
+  const subtitle = document.getElementById('live-strip-subtitle');
+  if (!strip || !stripWrap) return;
+
+  subtitle.textContent = `— last ${recent.length} sites`;
+  strip.innerHTML = recent.map(s => {
+    const col = CAT_COLORS[s.category] || '#4a6a7a';
+    const icon = CAT_ICONS[s.category] || '🌐';
+    const name = s.name || s.title || s.url;
+    return `<a class="live-chip" href="${s.url}" target="_blank" rel="noopener">
+      <span style="font-size:14px">${icon}</span>
+      <span style="font-weight:700;color:var(--text)">${name}</span>
+      <span class="live-chip-cat" style="color:${col}">${s.category}</span>
+      <span class="live-chip-age">${timeAgo(s.first_seen)}</span>
+    </a>`;
+  }).join('');
+  stripWrap.style.display = '';
+}
+
+function checkIndexed() {
+  const val = document.getElementById('checker-input').value.trim().toLowerCase();
+  const result = document.getElementById('checker-result');
+  if (!val || !allSites.length) { result.textContent = ''; return; }
+  // match against url, name, or object_id
+  const match = allSites.find(s =>
+    (s.url || '').toLowerCase().includes(val) ||
+    (s.name || '').toLowerCase() === val ||
+    (s.object_id || '').toLowerCase() === val
+  );
+  if (match) {
+    const ago = match.first_seen ? ` — indexed ${timeAgo(match.first_seen)}` : '';
+    result.innerHTML = `<span class="checker-found">✓ Yes — <a href="${match.url}" target="_blank" rel="noopener" style="color:#22c55e;text-decoration:underline">${match.name || match.url}</a>${ago}</span>`;
+  } else {
+    result.innerHTML = `<span class="checker-missing">✗ Not found yet. Named sites are discovered via SuiNS; anonymous on-chain sites appear without a wal.app address — <a href="about.html" style="color:var(--coral);text-decoration:underline">learn more →</a></span>`;
+  }
+}
+
+function runSearch(q = document.getElementById("q").value.trim()) {
+  // Sync URL so searches are shareable
+  const params = new URLSearchParams();
+  if (q) params.set("q", q);
+  if (activeCategory) params.set("cat", activeCategory);
+  const newUrl = params.toString() ? `?${params}` : location.pathname;
+  history.replaceState(null, "", newUrl);
+  if (!q && !activeCategory) { showRecent(); return; }
+  const fourteenAgo = Math.floor(Date.now() / 1000) - 14 * 86400;
+  let results = q
+    ? ms.search(q)
+    : activeCategory === "__new__"
+      ? allSites.filter(s => s.category !== "anonymous" && (s.first_seen || 0) >= fourteenAgo).sort((a,b) => (b.first_seen||0)-(a.first_seen||0))
+      : activeCategory === "__agent__"
+        ? getAgentReadySites()
+      : allSites.filter(s => s.category === activeCategory).sort((a,b) => (b.first_seen||0)-(a.first_seen||0));
+  // Exclude anonymous from All and keyword search unless user explicitly selected the anonymous category
+  if (activeCategory !== "anonymous") results = results.filter(r => r.category !== "anonymous");
+  if (q && activeCategory === "__agent__") results = results.filter(r => r.has_llms);
+  else if (q && activeCategory) results = results.filter(r => r.category === activeCategory);
+  const now = Date.now();
+  results.sort((a,b) => { const aB=a.boosted_until&&a.boosted_until>now, bB=b.boosted_until&&b.boosted_until>now; return aB&&!bB?-1:!aB&&bB?1:0; });
+  const meta = q
+    ? `${results.length} contact${results.length!==1?"s":""} for "${q}"${activeCategory && activeCategory !== "__new__" && activeCategory !== "__agent__" ? ` in ${activeCategory}` : activeCategory === "__agent__" ? " in agent-ready sites" : ""}`
+    : activeCategory === "__new__"
+      ? `${results.length} sites indexed in the last 14 days`
+      : activeCategory === "__agent__"
+        ? `${results.length} agent-ready sites with llms.txt`
+        : `${results.length} ${activeCategory} sites`;
+  if (q) {
+    if (results.length > 0) {
+      setSearchFeedback(`${results.length} contact${results.length!==1?"s":""} on the scope`, "has-results");
+    } else {
+      setSearchFeedback(`no echo for "${q}" — try a different ping`, "no-results");
+    }
+  } else {
+    setSearchFeedback("", "");
+  }
+  renderResults(results.slice(0, 50), meta, !!q);
+}
+
+window.showAll = () => { document.getElementById("q").value=""; activeCategory=null; updateCategoryButtons(); showRecent(); };
+
+function showAgentReady() {
+  document.getElementById("q").value = "";
+  activeCategory = "__agent__";
+  updateCategoryButtons();
+  runSearch();
+  const resultsSection = document.getElementById("results-section");
+  if (resultsSection) resultsSection.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function showRecent() {
+  const now = Date.now();
+  const sorted = [...allSites].filter(s => s.category !== "anonymous").sort((a,b) => {
+    const aB = a.boosted_until && a.boosted_until > now;
+    const bB = b.boosted_until && b.boosted_until > now;
+    if (aB && !bB) return -1;
+    if (!aB && bB) return 1;
+    return (b.first_seen||0) - (a.first_seen||0);
+  });
+  setSearchFeedback("", "");
+  const indexedCount = allSites.filter(s => s.category !== "anonymous").length;
+  renderResults(sorted.slice(0, 30), `${indexedCount} contacts on the scope — most recent first`, false);
+}
+
+function renderResults(results, meta="", scrollTo=false) {
+  // Use innerHTML if meta contains HTML tags, otherwise textContent
+  const metaEl = document.getElementById("results-meta");
+  if (meta.includes('<')) { metaEl.innerHTML = meta; } else { metaEl.textContent = meta; }
+  const el = document.getElementById("results");
+  if (!results.length) {
+    // Never abandon the customer — show recent sites as fallback
+    const fallback = [...allSites].sort((a,b) => (b.first_seen||0)-(a.first_seen||0)).slice(0,6);
+    const q = document.getElementById('q').value.trim();
+    document.getElementById("results-meta").innerHTML =
+      `<span style="color:var(--coral)">no echo for "${q}"</span> — recent contacts instead:`;
+    results = fallback;
+    meta = "";
+  }
+  const now = Date.now();
+  const hasBoosted = results.some(r => r.boosted_until && r.boosted_until > now);
+  let passedBoostSection = false;
+  el.innerHTML = results.map(r => {
+    const boosted = r.boosted_until && r.boosted_until > now;
+    let sectionHeader = "";
+    if (hasBoosted && boosted && !passedBoostSection) {
+      passedBoostSection = true;
+      sectionHeader = `<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;margin-top:2px"><span style="font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)">⚡ Featured</span><div style="flex:1;height:1px;background:rgba(255,210,57,.2)"></div></div>`;
+    } else if (hasBoosted && !boosted && passedBoostSection === true) {
+      passedBoostSection = "done";
+      sectionHeader = `<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;margin-top:4px"><span style="font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)">All sites</span><div style="flex:1;height:1px;background:var(--border)"></div></div>`;
+    }
+    const col = CAT_COLORS[r.category] || "#4a6a7a";
+    const icon = CAT_ICONS[r.category] || "🌐";
+    const desc = (r.description||"").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+    const initials = (r.name||r.title||"?").slice(0,2).toUpperCase();
+    return sectionHeader + `<div class="site-card${boosted?" boosted":""}">
+      <div class="card-top">
+        <div class="card-avatar" style="background:${col}22;color:${col}">${initials}</div>
+        <div class="card-main">
+          <div class="card-name" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <a href="${r.url}" target="_blank" rel="noopener">${r.name||r.title}</a>
+            <div class="card-badges" style="display:flex;gap:5px;align-items:center">
+              ${boosted?`<span class="badge badge-boost">⚡ Boosted</span>`:""}
+              ${r.has_llms?`<span class="badge badge-llms">llms.txt</span>`:""}
+              <span class="badge badge-cat" style="background:${col}18;color:${col}">${icon} ${r.category}</span>
+            </div>
+          </div>
+          <div class="card-url">${r.category === "anonymous" ? `on-chain only · no wal.app address` : r.url}${r.first_seen ? `<span class="card-age">${timeAgo(r.first_seen)}</span>` : ""}</div>
+          ${desc?`<div class="card-desc">${desc.slice(0,200)}</div>`:""}
+        </div>
+      </div>
+      <a class="card-boost-btn" href="boost.html?object_id=${encodeURIComponent(r.object_id)}&name=${encodeURIComponent(r.name||r.title)}" target="_blank" rel="noopener">⚡ Boost</a>
+      <div class="card-actions">
+        <a class="card-action-btn share-x" href="https://x.com/intent/tweet?text=${encodeURIComponent('Found ' + (r.name||r.title) + ' on Waloogle — the first search engine for Walrus sites\n\n' + r.url + '\n\nSearch the decentralised web: https://waloogle.wal.app')}" target="_blank" rel="noopener">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.73-8.835L1.254 2.25H8.08l4.261 5.632 5.903-5.632zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+          Share
+        </a>
+        <button class="card-action-btn copy-link" onclick="copyLink('${r.url}', this)" title="Copy link">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          Copy
+        </button>
+
+        <a class="card-action-btn message-builder" href="https://sealedmail.wal.app/app/index.html?ref=waloogle&site=${encodeURIComponent(r.name||r.title)}" target="_blank" rel="noopener">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 8l10 7 10-7"/></svg>
+          Message
+        </a>
+      </div>
+    </div>`;
+  }).join("");
+  // Scroll results into view on search (not on initial load)
+  if (scrollTo) {
+    const resultsSection = document.getElementById("results-section") || metaEl;
+    if (resultsSection) {
+      setTimeout(() => resultsSection.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+    }
+  }
+}
+
+// ── Pre-fill boost.html from URL params ──────────────────────────────────────
+(function() {
+  if (location.pathname.includes('boost')) return;
+  const p = new URLSearchParams(location.search);
+  const siteParam = p.get('site');
+  if (siteParam && document.getElementById('site-id')) {
+    document.getElementById('site-id').value = siteParam;
+  }
+})();
+
+// ── Rotating placeholders pulled from real index data ────────────────────────
+function startRotatingPlaceholder(sites) {
+  const input = document.getElementById('q');
+  // Pick 8 names at random (prefer named/non-generic ones)
+  const named = sites.filter(s => s.name && s.name.length > 2 && !['(unnamed)', 'test', 'my walrus site'].includes(s.name.toLowerCase()));
+  const picks = named.sort(() => Math.random() - 0.5).slice(0, 8).map(s => `try "${s.name}"`);
+  picks.unshift('ping the deep…');
+  let i = 0;
+  setInterval(() => {
+    if (document.activeElement !== input) {
+      i = (i + 1) % picks.length;
+      input.setAttribute('placeholder', picks[i]);
+    }
+  }, 2800);
+}
+
+// ── Surprise me — animate then navigate directly to a random Walrus site ─────
+function surpriseMe() {
+  if (!allSites.length) return;
+  const btn = document.querySelector('.surprise-btn');
+  const dice = btn?.querySelector('.dice');
+
+  // Animate: spin the dice, flash the button
+  if (btn) {
+    btn.style.pointerEvents = 'none';
+    btn.style.transform = 'scale(0.95)';
+  }
+  if (dice) {
+    dice.style.transition = 'transform 0.5s ease';
+    dice.style.transform = 'rotate(720deg) scale(1.4)';
+  }
+
+  // Pick a random site — never anonymous, prefer non-"other" category (10% chance of allowing other)
+  const named = allSites.filter(s => s.category !== 'anonymous' && s.url);
+  const preferred = named.filter(s => s.category !== 'other');
+  const pool = (preferred.length && Math.random() > 0.1) ? preferred : named;
+  const site = pool[Math.floor(Math.random() * pool.length)];
+
+  // After animation, navigate
+  setTimeout(() => {
+    if (dice) dice.style.transform = '';
+    if (btn) {
+      btn.style.transform = '';
+      btn.style.pointerEvents = '';
+    }
+    window.open(site.url, '_blank', 'noopener');
+  }, 520);
+}
+
+// ── Index checker — Enter key support ───────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  const ci = document.getElementById('checker-input');
+  if (ci) ci.addEventListener('keydown', e => { if (e.key === 'Enter') checkIndexed(); });
+});
+
+// ── Boost mode toggle ────────────────────────────────────────────────────────
+function toggleBoostMode() {
+  const active = document.body.classList.toggle('boost-mode');
+  const btn = document.getElementById('boost-toggle-btn');
+  if (btn) btn.title = active
+    ? 'Boost mode ON — hover a result to boost it'
+    : 'Show boost buttons on search results';
+}
+
+// ── Back to top ──────────────────────────────────────────────────────────────
+window.addEventListener('scroll', () => {
+  const btn = document.getElementById('back-to-top');
+  if (btn) btn.classList.toggle('visible', window.scrollY > 400);
+}, { passive: true });
+
+// ── Copy link ─────────────────────────────────────────────────────────────────
+function copyLink(url, btn) {
+  navigator.clipboard.writeText(url).then(() => {
+    const toast = document.getElementById('copy-toast');
+    if (toast) { toast.classList.add('show'); setTimeout(() => toast.classList.remove('show'), 2000); }
+    if (btn) { const old = btn.innerHTML; btn.innerHTML = '✓ Copied'; setTimeout(() => btn.innerHTML = old, 1500); }
+  }).catch(() => {
+    prompt('Copy this URL:', url);
+  });
+}
+
+// ── SealedMail message mode ──────────────────────────────────────────────────
+function enableMessageMode() {
+  document.body.classList.add('message-mode');
+  document.getElementById('sealedmail-modal').style.display = 'none';
+}
+
+// ── Keyboard shortcut ────────────────────────────────────────────────────────
+document.addEventListener('keydown', e => {
+  const q = document.getElementById('q');
+  if (e.key === '/' && document.activeElement !== q) {
+    e.preventDefault();
+    q.focus();
+    q.select();
+  }
+  if (e.key === 'Escape' && document.activeElement === q) {
+    q.value = '';
+    q.blur();
+    showAll();
+  }
+});
+
+boot().catch(err => { document.getElementById("results").innerHTML=`<div class="empty"><div class="empty-icon">⚠️</div><p>Failed to load index: ${err.message}</p></div>`; });
+</script>
+</body>
+</html>
