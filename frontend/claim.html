@@ -103,6 +103,7 @@
   <section class="panel">
     <div class="step-h"><span class="step-n">1</span> Connect the wallet that owns your site</div>
     <p class="muted-sm" id="step1-hint">We'll read the Walrus sites your wallet owns. Nothing is signed yet.</p>
+    <div id="claim-hint" class="note hide"></div>
     <div id="sites-area" class="hide">
       <div class="row" style="justify-content:space-between">
         <strong id="sites-count"></strong>
@@ -171,11 +172,31 @@ const suinsClient = client.suins;
 let wallet = null, address = null;
 let ownedSites = [], selectedSite = null;
 let currentQuote = null, currentDomain = null, availOk = false;
+const claimParams = new URLSearchParams(location.search);
+const requestedSiteObjectId = claimParams.get("siteObjectId") || claimParams.get("object_id") || "";
+const requestedName = claimParams.get("name") || "";
 
 const $ = id => document.getElementById(id);
 function esc(s){ return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 function toast(msg, kind=""){ const t=$("toast"); t.textContent=msg; t.className="toast show "+kind; setTimeout(()=>t.className="toast",3200); }
 function log(m){ const l=$("status-log"); l.textContent += (l.textContent?"\n":"") + m; l.scrollTop=l.scrollHeight; }
+function shortId(id){ return id ? id.slice(0,14)+"…"+id.slice(-6) : ""; }
+function nameCandidate(raw){
+  return String(raw || "")
+    .toLowerCase()
+    .replace(/\.sui$/,"")
+    .replace(/[^a-z0-9-]+/g,"-")
+    .replace(/^-+|-+$/g,"")
+    .slice(0,63);
+}
+
+if (requestedSiteObjectId.startsWith("0x")) {
+  const hint = $("claim-hint");
+  hint.innerHTML = `Claiming site object <strong>${esc(shortId(requestedSiteObjectId))}</strong>. Connect the owner wallet and Waloogle will select it automatically.`;
+  hint.classList.remove("hide");
+  const guess = nameCandidate(requestedName);
+  if (guess.length >= 5) $("name-input").value = guess;
+}
 
 // ── wallet (wallet-standard; survives late injection) ────────────────────────
 const _walletRegistry = new Map();
@@ -248,6 +269,21 @@ async function loadSites(){
     el.innerHTML=`<div style="flex:1;min-width:0"><div class="nm">${esc(s.name||"Untitled site")}</div><div class="id">${s.objectId.slice(0,14)}…${s.objectId.slice(-6)}</div></div><span class="pill anon">needs a name</span>`;
     $("site-list").appendChild(el);
   });
+  if (requestedSiteObjectId.startsWith("0x")) {
+    const wanted = requestedSiteObjectId.toLowerCase();
+    const idx = ownedSites.findIndex(s => (s.objectId || "").toLowerCase() === wanted);
+    const hint = $("claim-hint");
+    if (idx >= 0) {
+      selectSite(idx);
+      hint.innerHTML = `Matched <strong>${esc(shortId(requestedSiteObjectId))}</strong> in this wallet. Pick an available .sui name and claim it.`;
+      hint.classList.remove("hide");
+      const v = $("name-input").value;
+      if (v.length >= 5) checkName(v);
+    } else {
+      hint.innerHTML = `This wallet does not own <strong>${esc(shortId(requestedSiteObjectId))}</strong>. Connect the wallet that deployed that Walrus site, or pick another site from the list.`;
+      hint.classList.remove("hide");
+    }
+  }
 }
 function selectSite(i){
   selectedSite = ownedSites[i];
