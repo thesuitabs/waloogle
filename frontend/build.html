@@ -172,6 +172,15 @@ input[type=color] { width:44px; height:30px; padding:0 2px; background:var(--sur
 .fx-row { display:flex; gap:8px; margin-top:4px; flex-wrap:wrap; }
 .fx-chip { border:1px solid var(--border); border-radius:99px; padding:5px 13px; font-size:12px; font-weight:700; cursor:pointer; color:var(--muted); }
 .fx-chip.sel { border-color:var(--teal); color:var(--aqua); }
+.block-group { margin-top:14px; }
+@media (prefers-reduced-motion: no-preference) {
+  #blocks-chips .fx-chip { transition: transform .15s ease, border-color .15s ease, color .15s ease; }
+  #blocks-chips .fx-chip:hover { transform: translateY(-1px); }
+  #blocks-chips .fx-chip.sel { animation: blkPop .28s cubic-bezier(.34,1.56,.64,1); }
+  .block-group { animation: blkSlide .32s ease both; }
+}
+@keyframes blkPop { 0% { transform:scale(.92); } 60% { transform:scale(1.06); } 100% { transform:scale(1); } }
+@keyframes blkSlide { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
 /* image fields */
 .img-field { display:flex; align-items:center; gap:12px; margin-top:4px; }
 .img-thumb { width:54px; height:54px; border-radius:10px; background:var(--surface2); border:1px dashed var(--border); display:flex; align-items:center; justify-content:center; font-size:20px; color:var(--muted); overflow:hidden; flex:0 0 auto; }
@@ -788,6 +797,7 @@ input[type=color] { width:44px; height:30px; padding:0 2px; background:var(--sur
   <a class="logo" href="/index.html"><span class="logo-dot"></span>Waloogle <span style="color:var(--gold);font-weight:600;font-size:13px;margin-left:4px;">Builder</span></a>
   <nav class="header-nav" aria-label="Builder navigation">
     <a href="/index.html">Search Waloogle</a>
+    <a href="/manage.html">🗂 My Sites</a>
     <a href="/about.html">What is Walrus?</a>
     <a href="#builder-start" class="header-cta">Start</a>
   </nav>
@@ -798,7 +808,7 @@ input[type=color] { width:44px; height:30px; padding:0 2px; background:var(--sur
     <div class="hero-copy">
       <div class="hero-kicker">No code · No terminal · Wallet-owned</div>
       <h1 id="builder-heading"><span class="hero-line">Build.</span><span class="hero-line">Publish.</span><span class="hero-line">Own.</span></h1>
-      <p class="hero-sub">Pick a template or paste your own HTML, preview it live, then publish to a <b style="color:#dbeef2;font-weight:800">.sui address your wallet holds</b> — no host, no platform that can take it down. It lands on decentralised Walrus storage and is <b style="color:var(--aqua);font-weight:800">born indexed in Waloogle</b>, so people <em style="font-style:normal;color:var(--gold)">and the AI agents crawling the on-chain web</em> find it the moment it's live.</p>
+      <p class="hero-sub">Pick a template, stack on sections — <b style="color:#dbeef2;font-weight:700">roadmap, FAQ, video, stats</b> — or paste your own HTML, preview it live, then publish to a <b style="color:#dbeef2;font-weight:800">.sui address your wallet holds</b> — no host, no platform that can take it down. It lands on decentralised Walrus storage and is <b style="color:var(--aqua);font-weight:800">born indexed in Waloogle</b>, so people <em style="font-style:normal;color:var(--gold)">and the AI agents crawling the on-chain web</em> find it the moment it's live.</p>
       <div class="hero-actions">
         <a class="hero-btn primary" href="#builder-start">Choose template</a>
         <a class="hero-btn" href="#help">How it works</a>
@@ -833,6 +843,7 @@ input[type=color] { width:44px; height:30px; padding:0 2px; background:var(--sur
         <span>5+ character .sui name</span>
         <span>1 year Walrus storage</span>
         <span>Wallet-held site object</span>
+        <span>Add-on sections — FAQ, roadmap, video, stats</span>
         <span>Found by people &amp; AI agents</span>
       </div>
       <div class="mini-preview" aria-hidden="true">
@@ -877,6 +888,13 @@ input[type=color] { width:44px; height:30px; padding:0 2px; background:var(--sur
       <div class="card">
         <h2><span class="step-num">1</span><span id="step1-title">Fill in your page</span></h2>
         <div id="form-fields"></div>
+      </div>
+
+      <div class="card" id="blocks-card">
+        <h2><span class="step-num">＋</span>Add sections <span class="muted-sm" style="font-weight:400;font-size:12px;">— optional, included in the $19</span></h2>
+        <p class="muted-sm" style="margin-bottom:12px;">Grow your page beyond the template. Toggle a section on, fill it in, watch the preview update.</p>
+        <div class="fx-row" id="blocks-chips"></div>
+        <div id="blocks-fields"></div>
       </div>
 
       <div class="card" id="style-card">
@@ -955,6 +973,10 @@ input[type=color] { width:44px; height:30px; padding:0 2px; background:var(--sur
               <label>Section divider</label>
               <select id="f-divider" onchange="setStyle('divider',this.value)"></select>
             </div>
+            <div>
+              <label>“Found on Waloogle” badge</label>
+              <select id="f-badge" onchange="setStyle('badge',this.value)"></select>
+            </div>
           </div>
         </div>
         <div class="style-section" id="tpl-style-wrap">
@@ -1002,6 +1024,7 @@ input[type=color] { width:44px; height:30px; padding:0 2px; background:var(--sur
           <span class="pill">Agent-ready</span>
         </p>
         <button class="btn btn-secondary" onclick="location.href='/boost.html?object_id='+window._siteObjectId">⚡ Boost to top of search — 1 SUI</button>
+        <button class="btn btn-secondary" onclick="location.href='/manage.html'" style="margin-top:8px;">🗂 Open your dashboard — edit, boost &amp; renewals</button>
       </div>
 
     </div>
@@ -1078,7 +1101,17 @@ input[type=color] { width:44px; height:30px; padding:0 2px; background:var(--sur
 
       <details>
         <summary>Can I change my page after I publish?</summary>
-        <div class="faq-a">Yes. Choose <b>Edit an existing site</b>, connect the wallet that owns the Site object, paste or load your replacement HTML, and approve a <b>$3</b> update paid in SUI. Your existing .sui name keeps pointing at the same site object.</div>
+        <div class="faq-a">Yes. Open <a href="/manage.html">🗂 My Sites</a>, connect your wallet, and hit <b>Edit</b> on any site you own — or choose <b>Edit an existing site</b> here directly. Paste or load your replacement HTML and approve a <b>$3</b> update paid in SUI. Your existing .sui name keeps pointing at the same site object.</div>
+      </details>
+
+      <details>
+        <summary>What are “Add sections”, and do they cost extra?</summary>
+        <div class="faq-a">They're optional building blocks — <b>stat strip, pull quote, video, roadmap, FAQ, and a big call-to-action button</b> — you can toggle onto any template. They're included in the $19, they match your chosen style automatically, and whatever you add is also written into your page's <b>llms.txt</b>, so AI agents read it too.</div>
+      </details>
+
+      <details>
+        <summary>How do I manage my site later — edits, renewals, boosts?</summary>
+        <div class="faq-a">Everything lives in <a href="/manage.html">🗂 My Sites</a>. Connect your wallet and you'll see every Walrus site and .sui name it holds, with one-click paths to edit the page, boost it in search, name an unnamed site, and keep an eye on your name's renewal.</div>
       </details>
 
       <details>
@@ -1102,7 +1135,7 @@ input[type=color] { width:44px; height:30px; padding:0 2px; background:var(--sur
       </details>
 
     </div>
-    <p class="faq-help-foot">Still stuck? Reach the Ancient Order of Absurdity on <a href="https://t.me/ancientabsurdity" target="_blank" rel="noopener">Telegram</a> or <a href="https://x.com/ancientabsurd" target="_blank" rel="noopener">X</a> and we'll help you get published.</p>
+    <p class="faq-help-foot">Still stuck? Reach the Ancient Order Of Absurdity on <a href="https://t.me/ancientabsurdity" target="_blank" rel="noopener">Telegram</a> or <a href="https://x.com/ancientabsurd" target="_blank" rel="noopener">X</a> and we'll help you get published.</p>
   </div>
 </div>
 
@@ -1200,6 +1233,10 @@ const DIVIDERS = [
   { id:"line", label:"Line" },
   { id:"glow", label:"Glow line" },
   { id:"none", label:"None" },
+];
+const BADGES = [
+  { id:"show", label:"Show" },
+  { id:"hide", label:"Hide" },
 ];
 const ACCENTS = ["#11b8bf","#ffd239","#ff6d61","#18a87b","#8b7bff","#ff8de1","#e8f4f8"];
 const GRAIN_URI = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E";
@@ -1325,7 +1362,7 @@ const TEMPLATES = {
 const DEFAULT_STYLE = {
   font:"inter", bg:"dark", accent:"#11b8bf", bgColor:"#0a1420", bgColor2:"#12334a",
   layout:"regular", radius:"soft", button:"filled", heading:"normal", align:"center",
-  bgOverlay:"35", bgImage:null, hover:"low", divider:"line", fx:[], tpl:{},
+  bgOverlay:"35", bgImage:null, hover:"low", divider:"line", badge:"show", fx:[], tpl:{},
 };
 let wallet = null, address = null;
 let template = "profile";
@@ -1601,6 +1638,7 @@ function selectTemplate(tpl) {
   customMode = false; editMode = false;
   const sc = document.getElementById("style-card"); if (sc) sc.style.display = "";
   const nc = document.getElementById("name-card"); if (nc) nc.style.display = "";
+  const bc = document.getElementById("blocks-card"); if (bc) bc.style.display = "";
   template = tpl;
   document.querySelectorAll(".tpl-card").forEach(c => c.classList.toggle("sel", c.id === "tpl-" + tpl));
   style = styleWithDefaults(tpl);
@@ -1617,6 +1655,7 @@ function selectCustom() {
   document.querySelectorAll(".tpl-card").forEach(c => c.classList.toggle("sel", c.id === "tpl-custom"));
   const sc = document.getElementById("style-card"); if (sc) sc.style.display = "none";
   const nc = document.getElementById("name-card"); if (nc) nc.style.display = "";
+  const bc = document.getElementById("blocks-card"); if (bc) bc.style.display = "none";
   document.getElementById("step1-title").textContent = "Paste or upload your HTML";
   renderCustomForm();
   refreshPreview(); updateSizeNote();
@@ -1627,6 +1666,7 @@ async function selectEdit() {
   document.querySelectorAll(".tpl-card").forEach(c => c.classList.toggle("sel", c.id === "tpl-edit"));
   const sc = document.getElementById("style-card"); if (sc) sc.style.display = "none";
   const nc = document.getElementById("name-card"); if (nc) nc.style.display = "none";
+  const bc = document.getElementById("blocks-card"); if (bc) bc.style.display = "none";
   document.getElementById("step1-title").textContent = "Edit an existing site";
   renderCustomForm();
   renderEditPanel();
@@ -1886,6 +1926,7 @@ function syncStylePanel() {
   document.getElementById("f-heading").innerHTML = optionsHtml(HEADINGS, style.heading);
   document.getElementById("f-hover").innerHTML = optionsHtml(HOVERS, style.hover);
   document.getElementById("f-divider").innerHTML = optionsHtml(DIVIDERS, style.divider);
+  document.getElementById("f-badge").innerHTML = optionsHtml(BADGES, style.badge || "show");
   const bsel = document.getElementById("f-bg");
   bsel.innerHTML = BGS.map(b => `<option value="${b.id}"${b.id===style.bg?" selected":""}>${b.label}</option>`).join("");
   document.getElementById("f-bgcolor").value = style.bgColor;
@@ -1923,6 +1964,65 @@ function syncStylePanel() {
   extras.innerHTML = fields.map(f => `<div><label>${f.label}</label><select onchange="setTplStyle('${f.k}',this.value)">${tupleOptionsHtml(f.options, style.tpl?.[f.k])}</select></div>`).join("");
 }
 
+// ── Add-on blocks (composable sections, any template) ───────────────────────
+const BLOCKS = [
+  { id:"stats",   emoji:"📊", label:"Stat strip",  hint:"one per line: Label: Value",
+    fields:[ { k:"items", type:"textarea", ph:"Holders: 12,400\nCommunity: 3 chains\nLaunched: 2026", max:600 } ] },
+  { id:"quote",   emoji:"❝",  label:"Pull quote",  hint:"one line that deserves a frame",
+    fields:[ { k:"text", type:"text", ph:"The weird web should be easy to own.", max:200 },
+             { k:"who",  type:"text", ph:"attribution (optional)", max:80 } ] },
+  { id:"video",   emoji:"▶",  label:"Video",       hint:"YouTube link — embeds a player",
+    fields:[ { k:"url",     type:"text", ph:"https://www.youtube.com/watch?v=…", max:300 },
+             { k:"caption", type:"text", ph:"caption (optional)", max:120 } ] },
+  { id:"roadmap", emoji:"🗺", label:"Roadmap",     hint:"one per line — [x] done, [ ] planned",
+    fields:[ { k:"items", type:"textarea", ph:"[x] Idea\n[x] Prototype\n[ ] Beta — Q3\n[ ] Mainnet", max:1200 } ] },
+  { id:"faq",     emoji:"❓", label:"FAQ",         hint:"one per line: Question — Answer",
+    fields:[ { k:"items", type:"textarea", ph:"What is this? — A page owned by my wallet.\nIs it really on-chain? — Yes, verify the site object on Sui.", max:2000 } ] },
+  { id:"cta",     emoji:"🎯", label:"Big button",  hint:"the one action you want visitors to take",
+    fields:[ { k:"label", type:"text", ph:"Join the Telegram", max:60 },
+             { k:"url",   type:"text", ph:"https://t.me/…", max:300 } ] },
+];
+let blocksState = {};
+function blockState(id){ if (!blocksState[id]) blocksState[id] = { on:false }; return blocksState[id]; }
+function collectBlocks(){
+  const out = {};
+  BLOCKS.forEach(b => { out[b.id] = { ...blockState(b.id) }; });
+  return out;
+}
+function renderBlockChips(){
+  const row = document.getElementById("blocks-chips"); if (!row) return;
+  row.innerHTML = "";
+  BLOCKS.forEach(b => {
+    const c = document.createElement("div");
+    c.className = "fx-chip" + (blockState(b.id).on ? " sel" : "");
+    c.textContent = `${b.emoji} ${b.label}`;
+    c.onclick = () => {
+      blockState(b.id).on = !blockState(b.id).on;
+      renderBlockChips(); renderBlockFields(); refreshPreview(); updateSizeNote();
+    };
+    row.appendChild(c);
+  });
+}
+function renderBlockFields(){
+  const box = document.getElementById("blocks-fields"); if (!box) return;
+  box.innerHTML = "";
+  BLOCKS.filter(b => blockState(b.id).on).forEach(b => {
+    const g = document.createElement("div");
+    g.className = "block-group";
+    g.innerHTML = `<label>${b.emoji} ${b.label} <span class="muted-sm" style="font-weight:400">· ${b.hint}</span></label>` +
+      b.fields.map(fd => fd.type === "textarea"
+        ? `<textarea id="fblk-${b.id}-${fd.k}" maxlength="${fd.max}" placeholder="${esc(fd.ph)}" oninput="onBlockInput('${b.id}','${fd.k}',this.value)" style="min-height:88px"></textarea>`
+        : `<input type="text" id="fblk-${b.id}-${fd.k}" maxlength="${fd.max}" placeholder="${esc(fd.ph)}" oninput="onBlockInput('${b.id}','${fd.k}',this.value)" style="margin-bottom:6px">`
+      ).join("");
+    box.appendChild(g);
+    b.fields.forEach(fd => {
+      const e = document.getElementById(`fblk-${b.id}-${fd.k}`);
+      if (e && blockState(b.id)[fd.k]) e.value = blockState(b.id)[fd.k];
+    });
+  });
+}
+function onBlockInput(id, k, v){ blockState(id)[k] = v; refreshPreview(); updateSizeNote(); }
+
 // ── Read form state ──────────────────────────────────────────────────────────
 function val(k){ const e = document.getElementById("f-"+k); return e ? e.value.trim() : ""; }
 function getFields() {
@@ -1930,7 +2030,7 @@ function getFields() {
     return {
       template: "custom", customHtml,
       name: customName, tag: customTag, bio: "",
-      links: [], socials: [], gallery: [],
+      links: [], socials: [], gallery: [], blocks: {},
       style: { ...style, fx:[...style.fx], tpl:{ ...(style.tpl || {}) } },
       suiname: document.getElementById("f-suiname").value.trim().toLowerCase(),
     };
@@ -1955,6 +2055,7 @@ function getFields() {
     banner: images.banner || null,
     gallery: (gallery.gallery || []).map(galleryItem).filter(g => g.uri),
     links, socials,
+    blocks: collectBlocks(),
     style: { ...style, fx:[...style.fx], tpl:{ ...(style.tpl || {}) } },
     suiname: document.getElementById("f-suiname").value.trim().toLowerCase(),
   };
@@ -2031,10 +2132,37 @@ function sharedCss(f) {
   .foot { margin-top:28px; font-size:11px; color:var(--mut); opacity:.85; text-align:center; }
   .foot a { color:var(--mut); }
   .cta, .lnk { white-space:normal; }
+  .wg-badge { display:flex; justify-content:center; margin-top:20px; }
+  .wg-badge a { display:inline-flex; align-items:center; gap:6px; font-size:11px; font-weight:600; padding:6px 13px; border-radius:999px; border:1px solid var(--bd); color:var(--mut); text-decoration:none; background:var(--card); transition:border-color .15s; }
+  .wg-badge a b { color:var(--accent); }
+  .wg-badge a:hover { border-color:var(--accent); }
+  .blocks { max-width:var(--wrap); margin:26px auto 0; text-align:left; }
+  .blk { margin:22px 0; }
+  .blk-h { font-size:clamp(19px,3vw,24px); margin-bottom:12px; }
+  .blk-stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:10px; }
+  .blk-stat { padding:14px 10px; text-align:center; }
+  .blk-stat b { display:block; font-size:20px; color:var(--accent); overflow-wrap:anywhere; }
+  .blk-stat span { font-size:12px; color:var(--mut); }
+  .blk-quote { padding:20px 22px; font-size:17px; font-style:italic; border-left:3px solid var(--accent); }
+  .blk-who { display:block; margin-top:8px; font-size:12.5px; font-style:normal; color:var(--mut); }
+  .blk-vwrap { position:relative; padding-top:56.25%; overflow:hidden; }
+  .blk-vwrap iframe { position:absolute; inset:0; width:100%; height:100%; border:0; }
+  .blk-vcap { font-size:12px; color:var(--mut); margin-top:7px; }
+  .blk-mile { display:flex; gap:10px; align-items:flex-start; padding:11px 14px; margin-bottom:8px; font-size:14px; }
+  .blk-mile.done { opacity:.72; }
+  .blk-tick { color:var(--accent); font-weight:900; flex:0 0 auto; }
+  .blk-q { padding:0; margin-bottom:8px; overflow:hidden; }
+  .blk-q summary { padding:13px 15px; cursor:pointer; font-weight:700; font-size:14px; list-style:none; }
+  .blk-q summary::-webkit-details-marker { display:none; }
+  .blk-q summary::after { content:"+"; float:right; color:var(--accent); font-weight:900; }
+  .blk-q[open] summary::after { content:"–"; }
+  .blk-q div { padding:0 15px 14px; font-size:13.5px; color:var(--mut); }
   @media (max-width:560px){
     .socrow { gap:6px; }
     .socrow a { padding:6px 12px; font-size:12px; }
     .divider { margin:18px 0; }
+    .blk-stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .blk-quote { padding:16px 18px; font-size:15.5px; }
   }
   ${f.style.fx.includes("grain") ? `body::after { content:""; position:fixed; inset:0; pointer-events:none; background-image:url("${GRAIN_URI}"); opacity:.06; z-index:9; }` : ""}`;
 }
@@ -2068,8 +2196,61 @@ function socialsHtml(f) {
 function linksHtml(f) {
   return f.links.map(l => `<a class="lnk" href="${esc(l.url)}" rel="noopener">${esc(l.label)}</a>`).join("\n      ");
 }
+function badgeHtml(f) {
+  if ((f.style?.badge || "show") === "hide") return "";
+  const q = encodeURIComponent((f.name || f.suiname || "").trim());
+  return `<div class="wg-badge"><a href="https://waloogle.wal.app/index.html?q=${q}" rel="noopener" title="This site is indexed in Waloogle — the search engine for the Walrus web"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><circle cx="6.6" cy="6.6" r="4.4" fill="none" stroke="currentColor" stroke-width="1.9"/><line x1="10.2" y1="10.2" x2="14" y2="14" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>Found on <b>Waloogle</b></a></div>`;
+}
 function footHtml(f) {
-  return `<div class="foot">on-chain at ${esc(f.suiname)}.sui · owned by its wallet · built with <a href="https://waloogle.wal.app/build.html">Waloogle Builder</a></div>`;
+  return `${badgeHtml(f)}<div class="foot">on-chain at ${esc(f.suiname)}.sui · owned by its wallet · built with <a href="https://waloogle.wal.app/build.html">Waloogle Builder</a></div>`;
+}
+
+// ── Add-on block rendering (pure; safe for any template) ─────────────────────
+function parseBlockLines(t){ return String(t || "").split("\n").map(s => s.trim()).filter(Boolean); }
+function youtubeId(url){
+  const m = String(url || "").match(/(?:youtube(?:-nocookie)?\.com\/(?:watch\?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{6,20})/);
+  return m ? m[1] : null;
+}
+function blocksHtml(f) {
+  const B = f.blocks || {};
+  const out = [];
+  if (B.stats?.on) {
+    const stats = parseBlockLines(B.stats.items).map(l => {
+      const i = l.indexOf(":");
+      return i > 0 ? { label:l.slice(0, i).trim(), value:l.slice(i + 1).trim() } : { label:"", value:l };
+    }).filter(s => s.value);
+    if (stats.length) out.push(`<section class="blk blk-stats">${stats.map(s => `<div class="blk-stat cardbox"><b>${esc(s.value)}</b><span>${esc(s.label)}</span></div>`).join("")}</section>`);
+  }
+  if (B.quote?.on && (B.quote.text || "").trim()) {
+    const who = (B.quote.who || "").trim();
+    out.push(`<section class="blk blk-quote cardbox">“${esc(B.quote.text.trim())}”${who ? `<span class="blk-who">— ${esc(who)}</span>` : ""}</section>`);
+  }
+  if (B.video?.on && (B.video.url || "").trim()) {
+    const id = youtubeId(B.video.url);
+    const cap = (B.video.caption || "").trim();
+    if (id) out.push(`<section class="blk blk-video"><div class="blk-vwrap cardbox"><iframe src="https://www.youtube-nocookie.com/embed/${id}" title="Video" loading="lazy" allowfullscreen allow="accelerometer; encrypted-media; picture-in-picture"></iframe></div>${cap ? `<div class="blk-vcap">${esc(cap)}</div>` : ""}</section>`);
+    else out.push(`<section class="blk"><a class="lnk" href="${esc(B.video.url.trim())}" rel="noopener">▶ ${esc(cap || "Watch the video")}</a></section>`);
+  }
+  if (B.roadmap?.on) {
+    const miles = parseBlockLines(B.roadmap.items).map(l => {
+      const done = /^\[x\]/i.test(l);
+      return { done, txt: l.replace(/^\[[x ]?\]\s*/i, "") };
+    }).filter(m => m.txt);
+    if (miles.length) out.push(`<section class="blk blk-roadmap"><h2 class="blk-h">Roadmap</h2>${miles.map(m => `<div class="blk-mile cardbox${m.done ? " done" : ""}"><span class="blk-tick">${m.done ? "✓" : "◇"}</span>${esc(m.txt)}</div>`).join("")}</section>`);
+  }
+  if (B.faq?.on) {
+    const qa = parseBlockLines(B.faq.items).map(l => {
+      const parts = l.split(/\s*[—–|]\s*|\s+-\s+/);
+      if (parts.length < 2) return null;
+      const q = parts[0].trim(), a = parts.slice(1).join(" ").trim();
+      return (q && a) ? { q, a } : null;
+    }).filter(Boolean);
+    if (qa.length) out.push(`<section class="blk blk-faq"><h2 class="blk-h">FAQ</h2>${qa.map(x => `<details class="cardbox blk-q"><summary>${esc(x.q)}</summary><div>${esc(x.a)}</div></details>`).join("")}</section>`);
+  }
+  if (B.cta?.on && (B.cta.label || "").trim() && (B.cta.url || "").trim()) {
+    out.push(`<section class="blk"><a class="cta" href="${esc(B.cta.url.trim())}" rel="noopener">${esc(B.cta.label.trim())}</a></section>`);
+  }
+  return out.length ? `<div class="blocks">${out.join("\n")}</div>` : "";
 }
 function avatarHtml(f, sizePx, fallbackText) {
   const shape = tplOpt(f, "avatarShape", "circle");
@@ -2106,6 +2287,7 @@ function genProfile(f) {
   <div class="bio">${esc(f.bio)}</div>
   ${socialsHtml(f)}
   <nav class="${linkLayout === "grid" ? "grid" : linkLayout === "icons" ? "icons" : ""}">${linksHtml(f)}</nav>
+  ${blocksHtml(f)}
   ${footHtml(f)}
 </main></body></html>`;
 }
@@ -2181,6 +2363,7 @@ function genCoin(f) {
   <div class="bio">${esc(f.bio)}</div>
   ${socialsHtml(f)}
   <nav>${linksHtml(f)}</nav>
+  ${blocksHtml(f)}
   ${footHtml(f)}
   <div class="dyor">Nothing here is financial advice. DYOR.</div>
 </main>
@@ -2246,7 +2429,8 @@ function genProject(f) {
     ${supportPlace === "bottom" ? supportBox : ""}
     ${socialsHtml(f)}
     <nav>${linksHtml(f)}</nav>
-    ${footHtml(f)}
+    ${blocksHtml(f)}
+  ${footHtml(f)}
   </div>
 </body></html>`;
 }
@@ -2278,6 +2462,7 @@ function genPortfolio(f) {
   ${items.length ? `<div class="grid ${gridStyle}">${items.map(g=>`<figure class="piece"><img src="${g.uri}" alt="">${g.caption ? `<figcaption>${esc(g.caption)}</figcaption>` : ""}</figure>`).join("")}</div>` : ""}
   ${socialsHtml(f)}
   <nav>${linksHtml(f)}</nav>
+  ${blocksHtml(f)}
   ${footHtml(f)}
 </main></body></html>`;
 }
@@ -2351,7 +2536,8 @@ function genBlog(f) {
     ${subscribeBox === "bottom" ? subscribe : ""}
     ${socialsHtml(f)}
     <nav>${linksHtml(f)}</nav>
-    ${footHtml(f)}
+    ${blocksHtml(f)}
+  ${footHtml(f)}
   </main>
 </body></html>`;
 }
@@ -2405,6 +2591,22 @@ function generateLlms(f) {
     if (f.wallet) facts.push("Support (SUI) address: " + f.wallet);
   }
   if (facts.length) { L.push("## Details"); for (const x of facts) L.push("- " + x); L.push(""); }
+
+  // Add-on blocks (pure text mirror of what's on the page)
+  const B = f.blocks || {};
+  if (B.cta?.on && (B.cta.label || "").trim() && (B.cta.url || "").trim()) {
+    L.push("## Call to action");
+    L.push("- " + B.cta.label.trim() + ": " + B.cta.url.trim());
+    L.push("");
+  }
+  if (B.roadmap?.on) {
+    const miles = String(B.roadmap.items || "").split("\n").map(s => s.trim()).filter(Boolean);
+    if (miles.length) { L.push("## Roadmap"); for (const m of miles) L.push("- " + m); L.push(""); }
+  }
+  if (B.faq?.on) {
+    const qs = String(B.faq.items || "").split("\n").map(s => s.trim()).filter(Boolean);
+    if (qs.length) { L.push("## FAQ"); for (const q of qs) L.push("- " + q); L.push(""); }
+  }
 
   L.push("## About this page");
   L.push("This is a Walrus Site owned on-chain by its Sui wallet" + (f.suiname ? (", live at https://" + f.suiname + ".wal.app") : "") + ".");
@@ -2794,6 +2996,28 @@ document.getElementById("f-suiname").addEventListener("input", () => {
 });
 renderTemplatePicker();
 selectTemplate("profile");
+renderBlockChips();
+
+// Deep links: build.html?tpl=coin · build.html?edit=mysite.sui (or 0x… site object)
+(function initFromUrl(){
+  const p = new URLSearchParams(location.search);
+  const editTarget = (p.get("edit") || "").trim();
+  const tpl = (p.get("tpl") || "").toLowerCase();
+  if (editTarget) {
+    const t = normalizeEditTarget(editTarget);
+    if (t.kind === "domain") editDomain = t.domain;
+    else if (t.kind === "object") editSiteObjectId = t.siteObjectId;
+    if (t.kind === "domain" || t.kind === "object") {
+      selectEdit().then(() => {
+        setEditStatus("Site pre-filled from your dashboard — connect the wallet that owns it, then verify.", "");
+        document.getElementById("checkout-card")?.scrollIntoView({ behavior:"smooth" });
+      });
+      return;
+    }
+  }
+  if (tpl === "custom") selectCustom();
+  else if (tpl && TEMPLATES[tpl]) selectTemplate(tpl);
+})();
 </script>
 </body>
 </html>

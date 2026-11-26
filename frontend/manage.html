@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Sites — manage your Walrus sites — Waloogle</title>
+<meta name="description" content="Every Walrus site and .sui name your wallet owns, in one dashboard. Edit pages, boost search ranking, name unnamed sites, and watch your renewals.">
+<link rel="icon" href="/waloogle-logo.svg">
+<style>
+  :root{
+    --bg:#0b0f14; --panel:#121922; --panel2:#0e151d; --line:#22303d;
+    --ink:#e8eef5; --muted:#94a6b8; --muted2:#6b7c8d;
+    --accent:#36c5f0; --accent2:#5eead4; --gold:#ffd239;
+    --good:#34d399; --bad:#f87171; --warn:#fbbf24;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;min-width:0}
+  html{overflow-x:hidden}
+  body{margin:0;background:radial-gradient(1200px 600px at 50% -200px,#16222e,var(--bg)) fixed;color:var(--ink);
+       font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-x:hidden;-webkit-text-size-adjust:100%}
+  img,svg,video,canvas{max-width:100%;height:auto}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:860px;margin:0 auto;padding:28px 20px 80px}
+  header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:30px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.2px}
+  .brand img{width:30px;height:30px}
+  .brand .sub{color:var(--gold);font-weight:600;font-size:13px}
+  .top-nav{display:flex;gap:14px;align-items:center;font-size:13px}
+  .muted{color:var(--muted)} .muted-sm{color:var(--muted);font-size:13px}
+  h1{font-size:30px;line-height:1.15;margin:0 0 10px} h1 .grad{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lede{color:var(--muted);font-size:16px;margin:0 0 26px}
+  .panel{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin:16px 0}
+  button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:#16222e;color:var(--ink);padding:11px 16px;transition:.15s}
+  button:hover{border-color:var(--accent)} button:disabled{opacity:.45;cursor:not-allowed}
+  .btn-primary{background:linear-gradient(90deg,var(--accent),#2bb3dd);border:none;color:#04222e;font-weight:700}
+  .btn-primary:hover{filter:brightness(1.07)}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .grid-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+  .site-cards{display:flex;flex-direction:column;gap:12px;margin-top:10px}
+  .site-card{border:1px solid var(--line);border-radius:12px;background:#0e161e;padding:16px 16px 14px;transition:border-color .15s}
+  .site-card:hover{border-color:rgba(54,197,240,.5)}
+  .site-card .head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .site-card .nm{font-weight:800;font-size:17px;overflow-wrap:anywhere}
+  .site-card .nm a{color:var(--ink)}
+  .site-card .nm a:hover{color:var(--accent);text-decoration:none}
+  .site-card .id{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:var(--muted2);overflow-wrap:anywhere;margin-top:3px}
+  .pill{font-size:11px;padding:2px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+  .pill.live{color:var(--good);border-color:rgba(52,211,153,.4)}
+  .pill.anon{color:var(--warn);border-color:#4a3b18}
+  .pill.warn{color:var(--warn);border-color:#4a3b18}
+  .pill.off{color:var(--muted2)}
+  .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .act{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:8px 13px;border-radius:9px;border:1px solid var(--line);background:#101b25;color:var(--ink);transition:.15s}
+  .act:hover{border-color:var(--accent);color:var(--accent);text-decoration:none}
+  .act.gold:hover{border-color:var(--gold);color:var(--gold)}
+  .expiry{font-size:12px;color:var(--muted2);margin-top:9px}
+  .expiry b{color:var(--muted)}
+  .expiry.soon b{color:var(--warn)}
+  .empty-cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+  .note{background:#101b25;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:8px;padding:11px 13px;font-size:13px;color:var(--muted);margin-top:12px}
+  .snippet{width:100%;background:#0c141c;border:1px solid var(--line);border-radius:10px;color:var(--muted);padding:12px;font:12px/1.5 ui-monospace,Menlo,monospace;min-height:86px;resize:vertical}
+  .badge-demo{margin:12px 0 10px}
+  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#16222e;border:1px solid var(--line);border-radius:10px;padding:11px 16px;max-width:90vw;z-index:50;opacity:0;transition:.2s}
+  .toast.show{opacity:1} .toast.error{border-color:var(--bad)} .toast.success{border-color:var(--good)}
+  .modal-bg{position:fixed;inset:0;background:rgba(2,6,10,.7);display:none;place-items:center;z-index:60}
+  .modal-bg.show{display:grid}
+  .modal{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;max-width:360px;width:90vw}
+  .wallet-btn{display:flex;align-items:center;gap:10px;width:100%;justify-content:flex-start;margin-top:8px}
+  .hide{display:none!important}
+  .foot{margin-top:34px;color:var(--muted2);font-size:13px;text-align:center}
+  .skeleton{height:74px;border-radius:12px;border:1px solid var(--line);background:linear-gradient(90deg,#0e161e 25%,#132030 50%,#0e161e 75%);background-size:200% 100%;animation:sk 1.4s infinite}
+  @keyframes sk{0%{background-position:200% 0}100%{background-position:-200% 0}}
+  @keyframes mFadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  @keyframes mGrad{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+  @keyframes mFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+  @media (prefers-reduced-motion: no-preference){
+    h1,.lede{animation:mFadeUp .5s ease both}
+    .lede{animation-delay:.07s}
+    .panel{animation:mFadeUp .5s ease both}
+    .panel:nth-of-type(1){animation-delay:.14s}
+    .panel:nth-of-type(2){animation-delay:.22s}
+    .panel:nth-of-type(3){animation-delay:.3s}
+    h1 .grad{background-size:200% auto;animation:mGrad 7s ease-in-out infinite}
+    .site-card{animation:mFadeUp .45s ease both;animation-delay:calc(var(--i,0)*70ms)}
+    .site-card{transition:border-color .15s,transform .18s ease,box-shadow .18s ease}
+    .site-card:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+    .badge-demo a{animation:mFloat 5s ease-in-out infinite}
+    .act{transition:border-color .15s,color .15s,transform .15s ease}
+    .act:hover{transform:translateY(-1px)}
+  }
+  @media(max-width:560px){
+    .wrap{padding:22px 14px 64px}
+    header.top{align-items:flex-start;gap:10px;margin-bottom:24px;flex-wrap:wrap}
+    h1{font-size:clamp(26px,8.6vw,30px)}
+    .lede{font-size:15px;margin-bottom:22px}
+    .panel{padding:17px;margin:12px 0;border-radius:12px}
+    .actions{gap:7px}
+    .act{flex:1 1 calc(50% - 7px);justify-content:center}
+    .modal-bg{padding:14px}
+    .modal{width:100%;max-height:calc(100vh - 28px);overflow:auto;padding:20px}
+    header.top{flex-direction:column;align-items:stretch}
+    .top-nav{width:100%;justify-content:flex-start}
+    #connect-btn{flex:1;text-align:center;margin-left:auto}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><img src="/waloogle-logo.svg" alt=""><span>Waloogle</span><span class="sub">🗂 My Sites</span></div>
+    <div class="top-nav">
+      <a href="/index.html">Search</a>
+      <a href="/build.html">🛠 Build</a>
+      <button id="connect-btn" onclick="openWalletModal()">Connect wallet</button>
+    </div>
+  </header>
+
+  <h1>Every site your wallet owns.<br><span class="grad">One dashboard.</span></h1>
+  <p class="lede">Connect a Sui wallet to see your Walrus sites and .sui names side by side — edit pages, boost them in search, put names on unnamed sites, and keep an eye on renewals. Read-only until you choose an action; nothing is signed from this page.</p>
+
+  <!-- Not connected -->
+  <section class="panel" id="pre-connect">
+    <div class="row" style="justify-content:space-between">
+      <div>
+        <strong>Start here</strong>
+        <p class="muted-sm" style="margin:6px 0 0">We only read what the wallet already owns — site objects and SuiNS names.</p>
+      </div>
+      <button class="btn-primary" onclick="openWalletModal()">🔗 Connect wallet</button>
+    </div>
+    <div class="empty-cta">
+      <a class="act gold" href="/build.html">🛠 No site yet? Build one — $19</a>
+      <a class="act" href="/claim.html">🏷 Deployed by CLI? Name it</a>
+    </div>
+  </section>
+
+  <!-- Connected: dashboard -->
+  <section class="panel hide" id="dash">
+    <div class="grid-head">
+      <strong id="dash-count">Reading your wallet…</strong>
+      <button onclick="loadEverything()" style="padding:7px 12px;font-size:13px">↻ Refresh</button>
+    </div>
+    <div class="site-cards" id="cards"><div class="skeleton"></div><div class="skeleton"></div></div>
+    <div id="dash-empty" class="hide">
+      <p class="muted-sm" style="margin-top:12px">This wallet holds no Walrus sites or .sui names yet.</p>
+      <div class="empty-cta">
+        <a class="act gold" href="/build.html">🛠 Build your first page — $19</a>
+        <a class="act" href="/claim.html">🏷 Claim an existing site</a>
+      </div>
+    </div>
+    <div class="note" id="renew-note" style="display:none">Names renew for ~$12/yr — renew directly at <a href="https://suins.io" target="_blank" rel="noopener">suins.io ↗</a> with the same wallet. Your page's <b>Walrus storage</b> is prepaid for a year from publish; we'll surface storage renewal here before anything expires.</div>
+  </section>
+
+  <!-- Badge widget -->
+  <section class="panel">
+    <strong>📛 The “Found on Waloogle” badge</strong>
+    <p class="muted-sm" style="margin:6px 0 0">Every page published with the Builder can show this badge (toggle it in the style panel). Running a site you built elsewhere? Paste this snippet into your HTML — it links visitors back to the search engine that indexes you.</p>
+    <div class="badge-demo"><a href="https://waloogle.wal.app" rel="noopener" style="display:inline-flex;align-items:center;gap:6px;font:600 11px -apple-system,system-ui,sans-serif;padding:6px 13px;border-radius:999px;border:1px solid rgba(140,236,238,.35);color:#94a6b8;text-decoration:none;background:rgba(7,24,40,.6)">🔎 Found on <b style="color:#5eead4">Waloogle</b></a></div>
+    <textarea class="snippet" id="badge-snippet" readonly>&lt;a href="https://waloogle.wal.app" rel="noopener" style="display:inline-flex;align-items:center;gap:6px;font:600 11px system-ui,sans-serif;padding:6px 13px;border-radius:999px;border:1px solid rgba(140,236,238,.35);color:#94a6b8;text-decoration:none;background:rgba(7,24,40,.6)"&gt;🔎 Found on &lt;b style="color:#5eead4"&gt;Waloogle&lt;/b&gt;&lt;/a&gt;</textarea>
+    <div class="row" style="margin-top:10px">
+      <button onclick="copySnippet()">📋 Copy snippet</button>
+      <span class="muted-sm">Self-contained inline styles — works on any site, no scripts, nothing to load.</span>
+    </div>
+  </section>
+
+  <div class="foot">A product of <a href="https://absurdity.wal.app" target="_blank" rel="noopener">The Ancient Order Of Absurdity</a> · Search the decentralised web at <a href="/">waloogle.wal.app</a> · <a href="/build.html">🛠 Build</a> · <a href="/claim.html">🏷 Claim</a> · <a href="/boost.html">⚡ Boost</a></div>
+</div>
+
+<div class="modal-bg" id="modal-bg"><div class="modal"><strong>Connect a Sui wallet</strong><div id="modal-body"></div><button onclick="closeWalletModal()" style="margin-top:14px;width:100%">Cancel</button></div></div>
+<div class="toast" id="toast"></div>
+
+<script src="builder-sdk.js"></script>
+<script>
+// ── config ───────────────────────────────────────────────────────────────────
+const NETWORK = "mainnet";
+const SUINS_REG_TYPE = "0xd22b24490e0bae52676651b4f56660a5ff8022a2576e0089f79b3c88d44e08f0::suins_registration::SuinsRegistration";
+const { SuiJsonRpcClient, getJsonRpcFullnodeUrl, suins, checkout } = BuilderSDK;
+const client = new SuiJsonRpcClient({ url: getJsonRpcFullnodeUrl(NETWORK), network: NETWORK }).$extend(suins());
+const suinsClient = client.suins;
+
+let wallet = null, address = null;
+
+const $ = id => document.getElementById(id);
+function esc(s){ return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function toast(msg, kind=""){ const t=$("toast"); t.textContent=msg; t.className="toast show "+kind; setTimeout(()=>t.className="toast",3200); }
+function shortId(id){ return id ? id.slice(0,12)+"…"+id.slice(-6) : ""; }
+
+// ── wallet (wallet-standard; survives late injection — proven pattern) ───────
+const _walletRegistry = new Map();
+function _isValidSuiWallet(w){ return !!w?.features?.["standard:connect"] && !!(w.features["sui:signAndExecuteTransaction"]||w.features["sui:signAndExecuteTransactionBlock"]); }
+function _registerWallet(w){ if(!_isValidSuiWallet(w))return; const k=w.name??Object.keys(w.features).join(","); if(!_walletRegistry.has(k))_walletRegistry.set(k,w); }
+window.addEventListener("wallet-standard:register-wallet", e=>_registerWallet(e.detail?.wallet));
+function _announceAppReady(){ try{ window.dispatchEvent(new CustomEvent("wallet-standard:app-ready",{detail:{register:(...ws)=>ws.forEach(_registerWallet)}})); }catch{} }
+function _scanGlobals(){ [window.slush,window.Slush,window.nightly?.sui,window.nightly,window.suiWallet,window.SuiWallet,window.suiet,window.martian].filter(Boolean).forEach(_registerWallet); }
+_announceAppReady(); _scanGlobals();
+[300,800,1500,3000].forEach(ms=>setTimeout(()=>{_announceAppReady();_scanGlobals();},ms));
+
+function openWalletModal(){
+  _announceAppReady(); _scanGlobals();
+  const body=$("modal-body"); body.innerHTML="";
+  const ws=Array.from(_walletRegistry.values());
+  if(!ws.length) body.innerHTML=`<p class="muted-sm" style="margin-top:12px">No Sui wallet detected. Install <a href="https://chromewebstore.google.com/detail/slush-%E2%80%94-a-sui-wallet/opcgpfmipidbgpenhmajoajpbobppdil" target="_blank" rel="noopener">Slush</a> and reload.</p>`;
+  ws.forEach(w=>{ const b=document.createElement("button"); b.className="wallet-btn"; b.innerHTML=(w.icon?`<img src="${w.icon}" width="22" height="22" style="border-radius:6px">`:"🔗")+`<span>${esc(w.name)}</span>`; b.onclick=()=>connectWallet(w); body.appendChild(b); });
+  $("modal-bg").classList.add("show");
+}
+function closeWalletModal(){ $("modal-bg").classList.remove("show"); }
+
+async function connectWallet(w){
+  try{
+    const res = await w.features["standard:connect"].connect();
+    const acct = res.accounts?.[0] ?? w.accounts?.[0];
+    if(!acct) throw new Error("No account returned");
+    wallet=w; address=acct.address;
+    $("connect-btn").textContent = "🟢 "+address.slice(0,8)+"…"+address.slice(-6);
+    closeWalletModal();
+    $("pre-connect").classList.add("hide");
+    $("dash").classList.remove("hide");
+    await loadEverything();
+  }catch(e){ toast("Connect failed: "+(e.message||e),"error"); }
+}
+
+// ── data: sites + names ──────────────────────────────────────────────────────
+const rpc = client.jsonRpc ?? client;
+
+async function listOwnedNames(owner){
+  const out = [];
+  let cursor = null;
+  do {
+    const page = await rpc.getOwnedObjects({
+      owner,
+      filter: { StructType: SUINS_REG_TYPE },
+      options: { showContent: true },
+      cursor, limit: 50,
+    });
+    for (const item of (page?.data ?? [])) {
+      const o = item.data; if (!o?.objectId) continue;
+      const f = o.content?.fields ?? {};
+      const domain = f.domain_name || f.domain?.fields?.name || "";
+      if (!domain) continue;
+      out.push({ nftId: o.objectId, domain, expiryMs: Number(f.expiration_timestamp_ms || 0) || null });
+    }
+    cursor = page?.hasNextPage ? page.nextCursor : null;
+  } while (cursor);
+  return out;
+}
+
+function deepWalrusSiteId(value, depth = 0){
+  if (!value || typeof value !== "object" || depth > 6) return null;
+  if (typeof value.walrusSiteId === "string" && value.walrusSiteId.startsWith("0x")) return value.walrusSiteId;
+  if (typeof value.walrus_site_id === "string" && value.walrus_site_id.startsWith("0x")) return value.walrus_site_id;
+  for (const v of Object.values(value)) { const hit = deepWalrusSiteId(v, depth + 1); if (hit) return hit; }
+  return null;
+}
+
+async function resolveNameSite(domain){
+  try { const rec = await suinsClient.getNameRecord(domain); return deepWalrusSiteId(rec); }
+  catch { return null; }
+}
+
+function fmtExpiry(ms){
+  if (!ms) return null;
+  const days = Math.floor((ms - Date.now()) / 86400000);
+  const date = new Date(ms).toLocaleDateString(undefined, { year:"numeric", month:"short", day:"numeric" });
+  return { days, date };
+}
+
+async function loadEverything(){
+  if (!address) return;
+  $("dash-count").textContent = "Reading your wallet…";
+  $("cards").innerHTML = '<div class="skeleton"></div><div class="skeleton"></div>';
+  $("dash-empty").classList.add("hide");
+  $("renew-note").style.display = "none";
+  let sites = [], names = [];
+  try {
+    [sites, names] = await Promise.all([
+      checkout.listOwnedSites(client, address),
+      listOwnedNames(address),
+    ]);
+  } catch(e){ toast("Could not read wallet: " + (e.message || e), "error"); $("dash-count").textContent = "Couldn't read this wallet — try refresh."; $("cards").innerHTML = ""; return; }
+
+  // resolve where each name points (parallel, tolerant)
+  const targets = await Promise.all(names.map(n => resolveNameSite(n.domain)));
+  names.forEach((n, i) => { n.siteObjectId = targets[i]; });
+
+  const siteById = new Map(sites.map(s => [s.objectId.toLowerCase(), s]));
+  const claimedIds = new Set(names.map(n => (n.siteObjectId || "").toLowerCase()).filter(Boolean));
+
+  const cards = [];
+  // 1) named sites (name → site), whether or not the Site object sits in this wallet
+  for (const n of names.filter(x => x.siteObjectId)) {
+    const site = siteById.get(n.siteObjectId.toLowerCase());
+    cards.push(cardNamed(n, site));
+  }
+  // 2) names not pointing anywhere yet
+  for (const n of names.filter(x => !x.siteObjectId)) cards.push(cardBareName(n));
+  // 3) unnamed sites in this wallet
+  for (const s of sites.filter(x => !claimedIds.has(x.objectId.toLowerCase()))) cards.push(cardUnnamed(s));
+
+  $("cards").innerHTML = cards.map((c, i) => c.replace('class="site-card"', `class="site-card" style="--i:${i}"`)).join("");
+  const total = cards.length;
+  $("dash-count").textContent = total
+    ? `${names.length} name${names.length===1?"":"s"} · ${sites.length} site object${sites.length===1?"":"s"}`
+    : "Nothing here yet";
+  $("dash-empty").classList.toggle("hide", total > 0);
+  $("renew-note").style.display = names.length ? "block" : "none";
+}
+
+function cardNamed(n, site){
+  const label = n.domain.replace(/\.sui$/, "");
+  const url = `https://${label}.wal.app`;
+  const exp = fmtExpiry(n.expiryMs);
+  const soon = exp && exp.days < 60;
+  const ownedHere = !!site;
+  return `<div class="site-card">
+    <div class="head">
+      <span class="nm"><a href="${esc(url)}" target="_blank" rel="noopener">${esc(label)}.wal.app ↗</a></span>
+      <span class="pill live">named · live</span>
+      ${ownedHere ? "" : '<span class="pill off" title="The Site object this name points at is not held by this wallet">site object elsewhere</span>'}
+    </div>
+    <div class="id">${esc(n.domain)} → ${esc(shortId(n.siteObjectId))}</div>
+    <div class="actions">
+      <a class="act" href="/build.html?edit=${encodeURIComponent(n.domain)}">📝 Edit page — $3</a>
+      <a class="act gold" href="/boost.html?object_id=${encodeURIComponent(n.siteObjectId)}">⚡ Boost in search</a>
+      <a class="act" href="${esc(url)}/llms.txt" target="_blank" rel="noopener">🤖 llms.txt</a>
+      <a class="act" href="https://suiscan.xyz/mainnet/object/${encodeURIComponent(n.siteObjectId)}" target="_blank" rel="noopener">🔗 Verify on-chain</a>
+    </div>
+    ${exp ? `<div class="expiry${soon ? " soon" : ""}">Name renews <b>${esc(exp.date)}</b>${soon ? ` — ${exp.days} days away, renew at <a href="https://suins.io" target="_blank" rel="noopener">suins.io ↗</a>` : ""}</div>` : ""}
+  </div>`;
+}
+function cardBareName(n){
+  const exp = fmtExpiry(n.expiryMs);
+  return `<div class="site-card">
+    <div class="head"><span class="nm">${esc(n.domain)}</span><span class="pill anon">no site attached</span></div>
+    <div class="id">SuiNS name in this wallet — not pointing at a Walrus site yet</div>
+    <div class="actions">
+      <a class="act gold" href="/build.html">🛠 Build a page for it — $19</a>
+      <a class="act" href="https://suins.io" target="_blank" rel="noopener">Manage at suins.io ↗</a>
+    </div>
+    ${exp ? `<div class="expiry">Name renews <b>${esc(exp.date)}</b></div>` : ""}
+  </div>`;
+}
+function cardUnnamed(s){
+  return `<div class="site-card">
+    <div class="head"><span class="nm">${esc(s.name || "Untitled site")}</span><span class="pill anon">needs a name</span></div>
+    <div class="id">${esc(shortId(s.objectId))} — deployed on Walrus, but no .wal.app address and invisible to search</div>
+    <div class="actions">
+      <a class="act gold" href="/claim.html?siteObjectId=${encodeURIComponent(s.objectId)}&name=${encodeURIComponent(s.name || "")}">🏷 Claim a name for it</a>
+      <a class="act" href="https://suiscan.xyz/mainnet/object/${encodeURIComponent(s.objectId)}" target="_blank" rel="noopener">🔗 Verify on-chain</a>
+    </div>
+  </div>`;
+}
+
+// ── badge snippet ────────────────────────────────────────────────────────────
+function copySnippet(){
+  const ta = $("badge-snippet");
+  ta.select(); ta.setSelectionRange(0, 99999);
+  try { navigator.clipboard.writeText(ta.value).then(()=>toast("Snippet copied","success")); }
+  catch { document.execCommand("copy"); toast("Snippet copied","success"); }
+}
+</script>
+</body>
+</html>

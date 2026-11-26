@@ -801,6 +801,131 @@ body.boost-mode .boost-toggle .toggle-dot {
   50%      { box-shadow: 0 0 0 6px rgba(123,97,255,.08); }
 }
 .surprise-btn .dice { display: inline-block; transition: transform .5s cubic-bezier(.34,1.56,.64,1); }
+
+/* ── Builder band ── */
+.builder-band {
+  max-width: 1060px; margin: 34px auto 10px; padding: 0 24px;
+}
+.builder-band-inner {
+  position: relative; overflow: hidden;
+  display: grid; grid-template-columns: minmax(0,1.25fr) minmax(0,1fr);
+  gap: 34px; align-items: center;
+  background: linear-gradient(135deg, rgba(255,210,57,.07), rgba(140,236,238,.045) 55%, var(--surface));
+  border: 1px solid rgba(255,210,57,.28);
+  border-radius: 20px; padding: 38px 38px 34px;
+}
+.builder-band-inner::before {
+  content: ""; position: absolute; inset: -40% -20% auto auto;
+  width: 480px; height: 480px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,210,57,.10), transparent 65%);
+  pointer-events: none;
+}
+.builder-band-kicker {
+  display: inline-flex; align-items: center; gap: 7px;
+  font-size: 11px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase;
+  color: var(--gold); margin-bottom: 12px;
+}
+.builder-band-kicker::before { content: "🛠"; font-size: 13px; letter-spacing: 0; }
+.builder-band h2 {
+  margin: 0 0 12px; font-size: clamp(24px, 3.6vw, 34px); line-height: 1.12;
+  color: #e8f4f8; letter-spacing: -.01em;
+}
+.builder-band .bb-grad {
+  background: linear-gradient(90deg, var(--gold), var(--aqua));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.builder-band-sub { color: var(--muted); font-size: 15px; line-height: 1.65; margin: 0 0 16px; max-width: 46rem; }
+.builder-band-sub b { color: var(--aqua); font-weight: 700; }
+.builder-band-points { list-style: none; margin: 0 0 22px; padding: 0; display: grid; gap: 8px; }
+.builder-band-points li {
+  position: relative; padding-left: 24px; color: var(--muted); font-size: 13.5px; line-height: 1.55;
+}
+.builder-band-points li::before { content: "✓"; position: absolute; left: 0; top: 0; color: var(--gold); font-weight: 900; }
+.builder-band-points li b { color: #dbeef2; }
+.builder-band-ctas { display: flex; gap: 10px; flex-wrap: wrap; position: relative; z-index: 1; }
+.bb-btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 12px 20px; border-radius: 11px; font-size: 14px; font-weight: 700;
+  border: 1px solid var(--border); background: var(--surface2); color: #dbeef2;
+  transition: all .18s;
+}
+.bb-btn:hover { border-color: var(--aqua); color: var(--aqua); transform: translateY(-1px); }
+.bb-btn.primary {
+  background: linear-gradient(90deg, var(--gold), #ffb739); border: none; color: #201900;
+  box-shadow: 0 8px 30px rgba(255,210,57,.22);
+}
+.bb-btn.primary:hover { filter: brightness(1.06); color: #201900; transform: translateY(-2px); }
+.builder-band-visual { position: relative; min-height: 250px; }
+.bb-window {
+  position: absolute; width: 78%; border-radius: 12px; overflow: hidden;
+  border: 1px solid rgba(140,236,238,.22); background: var(--surface2);
+  box-shadow: 0 22px 50px rgba(0,0,0,.45);
+  transition: transform .3s ease;
+}
+.bb-window .bb-bar {
+  display: flex; align-items: center; gap: 5px; padding: 7px 10px;
+  background: rgba(3,17,30,.75); border-bottom: 1px solid rgba(140,236,238,.12);
+  font-size: 10px; color: var(--muted2); font-family: ui-monospace, Menlo, monospace;
+}
+.bb-window .bb-bar i { width: 7px; height: 7px; border-radius: 50%; background: rgba(140,236,238,.25); font-style: normal; }
+.bb-window .bb-body { padding: 14px; min-height: 88px; }
+.bb-window .bb-avatar { width: 30px; height: 30px; border-radius: 50%; margin-bottom: 8px; }
+.bb-window .bb-line { display: block; height: 7px; border-radius: 4px; margin-bottom: 6px; background: rgba(140,236,238,.16); }
+.bb-window .bb-line.w60 { width: 60%; } .bb-window .bb-line.w40 { width: 40%; } .bb-window .bb-line.w80 { width: 80%; }
+.bb-w1 { top: 0; left: 0; z-index: 3; }
+.bb-w1 .bb-body { background: linear-gradient(160deg, #0a1420, #12334a); }
+.bb-w1 .bb-avatar { background: linear-gradient(135deg, #11b8bf, transparent); }
+.bb-w2 { top: 15%; right: 0; z-index: 2; transform: rotate(2.2deg); }
+.bb-w2 .bb-body { background: radial-gradient(ellipse 90% 70% at 50% -10%, rgba(255,210,57,.30), transparent 70%), #0d0f1a; }
+.bb-w2 .bb-avatar { background: linear-gradient(135deg, var(--gold), transparent); border-radius: 8px; }
+.bb-w3 { bottom: 0; left: 8%; z-index: 4; transform: rotate(-2.4deg); }
+.bb-w3 .bb-body { background: linear-gradient(160deg, #1b1230, #3a1d52); }
+.bb-w3 .bb-avatar { background: linear-gradient(135deg, var(--violet), transparent); border-radius: 8px; }
+/* band entrance + ambient motion (guarded below) */
+@keyframes bbFadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes bbFloat1 { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+@keyframes bbFloat2 { 0%,100% { transform: rotate(2.2deg) translateY(0); } 50% { transform: rotate(2.6deg) translateY(-5px); } }
+@keyframes bbFloat3 { 0%,100% { transform: rotate(-2.4deg) translateY(0); } 50% { transform: rotate(-2.9deg) translateY(-8px); } }
+@keyframes bbChip { 0%,100% { transform: rotate(6deg) translateY(0); } 50% { transform: rotate(8.5deg) translateY(-3px); } }
+@media (prefers-reduced-motion: no-preference) {
+  /* .bb-anim is added by JS — without JS nothing is ever hidden */
+  .builder-band.bb-anim .builder-band-copy > * { opacity: 0; }
+  .builder-band.bb-anim .builder-band-visual { opacity: 0; }
+  .builder-band.bb-anim.bb-in .builder-band-copy > * { animation: bbFadeUp .6s ease both; }
+  .builder-band.bb-anim.bb-in .builder-band-copy > :nth-child(2) { animation-delay: .08s; }
+  .builder-band.bb-anim.bb-in .builder-band-copy > :nth-child(3) { animation-delay: .16s; }
+  .builder-band.bb-anim.bb-in .builder-band-copy > :nth-child(4) { animation-delay: .24s; }
+  .builder-band.bb-anim.bb-in .builder-band-copy > :nth-child(5) { animation-delay: .34s; }
+  .builder-band.bb-anim.bb-in .builder-band-visual { animation: bbFadeUp .7s ease .2s both; }
+  .builder-band.bb-in .bb-w1 { animation: bbFloat1 7s ease-in-out 1s infinite; }
+  .builder-band.bb-in .bb-w2 { animation: bbFloat2 8.5s ease-in-out 1.4s infinite; }
+  .builder-band.bb-in .bb-w3 { animation: bbFloat3 7.6s ease-in-out .7s infinite; }
+  .builder-band.bb-in .bb-price-chip { animation: bbChip 4.2s ease-in-out 1.2s infinite; }
+}
+/* CTA sheen sweep */
+.bb-btn.primary { position: relative; overflow: hidden; }
+.bb-btn.primary::after {
+  content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%;
+  background: linear-gradient(105deg, transparent, rgba(255,255,255,.5), transparent);
+  transform: skewX(-18deg); transition: left .5s ease; pointer-events: none;
+}
+.bb-btn.primary:hover::after { left: 120%; }
+.bb-price-chip {
+  position: absolute; top: -12px; right: -8px; z-index: 5;
+  background: var(--gold); color: #201900; font-weight: 900; font-size: 13px;
+  padding: 6px 12px; border-radius: 999px; box-shadow: 0 8px 24px rgba(255,210,57,.35);
+  transform: rotate(6deg);
+}
+@media (max-width: 860px) {
+  .builder-band-inner { grid-template-columns: 1fr; padding: 28px 22px 26px; gap: 26px; }
+  .builder-band-visual { min-height: 220px; }
+  .bb-price-chip { right: 4px; }
+}
+@media (max-width: 480px) {
+  .builder-band { padding: 0 14px; }
+  .builder-band-ctas { flex-direction: column; }
+  .bb-btn { justify-content: center; }
+}
 footer {
   text-align: center; padding: 28px 24px;
   border-top: 1px solid var(--border);
@@ -950,6 +1075,7 @@ footer a:hover { color: var(--aqua); }
       <span class="toggle-dot"></span>⚡ Boost mode
     </button>
     <a href="build.html" class="boost-link" style="border-color:rgba(255,210,57,.45);">🛠 Build<span class="boost-label"> your page — $19</span></a>
+    <a href="manage.html" class="boost-link">🗂 My Sites</a>
     <a href="claim.html" class="boost-link">🏷 Claim<span class="boost-label"> your site</span></a>
     <a href="boost.html" class="boost-link">⚡ Boost<span class="boost-label"> your site</span></a>
     <a href="https://sealedmail.wal.app/app" target="_blank" rel="noopener" class="aooa-wallet-btn">🔗 Open SealedMail</a>
@@ -994,6 +1120,42 @@ footer a:hover { color: var(--aqua); }
   </div>
   <div class="live-strip" id="live-strip"></div>
 </div>
+
+<!-- ── Builder band ── -->
+<section class="builder-band" aria-labelledby="builder-band-title">
+  <div class="builder-band-inner">
+    <div class="builder-band-copy">
+      <div class="builder-band-kicker">Waloogle Builder</div>
+      <h2 id="builder-band-title">Don't just search the Walrus web.<br><span class="bb-grad">Own a piece of it.</span></h2>
+      <p class="builder-band-sub">A real website, minted to your wallet — live at <b>yourname.wal.app</b> in about 5 minutes. No code, no terminal, no platform that can take it down. Every page ships agent-ready and lands in this search index the moment it's live.</p>
+      <ul class="builder-band-points">
+        <li><b>$19 all-in</b> — your .sui name, a year of storage, publish + instant indexing</li>
+        <li><b>Actually yours</b> — the site object and the name are held by your wallet, not us</li>
+        <li><b>Found from day one</b> — in Waloogle search and the Agent-Ready Directory</li>
+      </ul>
+      <div class="builder-band-ctas">
+        <a class="bb-btn primary" href="build.html">🛠 Start building — $19</a>
+        <a class="bb-btn" href="manage.html">🗂 Manage my sites</a>
+        <a class="bb-btn" href="claim.html">🏷 Name an existing site</a>
+      </div>
+    </div>
+    <div class="builder-band-visual" aria-hidden="true">
+      <span class="bb-price-chip">$19 · yours</span>
+      <div class="bb-window bb-w1">
+        <div class="bb-bar"><i></i><i></i><i></i>&nbsp;ada.wal.app</div>
+        <div class="bb-body"><div class="bb-avatar"></div><span class="bb-line w60"></span><span class="bb-line w80"></span><span class="bb-line w40"></span></div>
+      </div>
+      <div class="bb-window bb-w2">
+        <div class="bb-bar"><i></i><i></i><i></i>&nbsp;freaky.wal.app</div>
+        <div class="bb-body"><div class="bb-avatar"></div><span class="bb-line w40"></span><span class="bb-line w60"></span></div>
+      </div>
+      <div class="bb-window bb-w3">
+        <div class="bb-bar"><i></i><i></i><i></i>&nbsp;atlas.wal.app</div>
+        <div class="bb-body"><div class="bb-avatar"></div><span class="bb-line w80"></span><span class="bb-line w60"></span><span class="bb-line w40"></span></div>
+      </div>
+    </div>
+  </div>
+</section>
 
 <section class="pulse-wrap" aria-labelledby="pulse-title">
   <div class="pulse-head">
@@ -1093,7 +1255,7 @@ footer a:hover { color: var(--aqua); }
       Message builders via SealedMail
     </button>
   </div>
-  <p>Waloogle indexes the Walrus decentralised web &middot; <a href="https://absurdity.wal.app" target="_blank" rel="noopener">Built by the Ancient Order Of Absurdity</a> &middot; <a href="about.html">About</a> &middot; <a href="build.html">🛠 Build</a> &middot; <a href="claim.html">🏷 Claim</a> &middot; <a href="boost.html">⚡ Boost</a></p>
+  <p>Waloogle indexes the Walrus decentralised web &middot; <a href="https://absurdity.wal.app" target="_blank" rel="noopener">Built by the Ancient Order Of Absurdity</a> &middot; <a href="about.html">About</a> &middot; <a href="build.html">🛠 Build</a> &middot; <a href="manage.html">🗂 My Sites</a> &middot; <a href="claim.html">🏷 Claim</a> &middot; <a href="boost.html">⚡ Boost</a></p>
   <div class="aooa-chain-indicator">
     This page lives on Walrus — permanent, decentralised, censorship-resistant. &nbsp;·&nbsp;
     <a href="https://suiscan.xyz/mainnet/object/0xd1acbdcc144e5407133ca3424018db7ef79f627957afd14399a3da9ef1835455" target="_blank" rel="noopener">Verify on-chain ↗</a>
@@ -1859,6 +2021,17 @@ document.addEventListener('keydown', e => {
 });
 
 boot().catch(err => { document.getElementById("results").innerHTML=`<div class="empty"><div class="empty-icon">⚠️</div><p>Failed to load index: ${err.message}</p></div>`; });
+
+// ── Builder band scroll-reveal (progressive enhancement) ──
+(function(){
+  const band = document.querySelector(".builder-band");
+  if (!band || !("IntersectionObserver" in window)) return;
+  band.classList.add("bb-anim");
+  const io = new IntersectionObserver((entries) => {
+    if (entries.some(e => e.isIntersecting)) { band.classList.add("bb-in"); io.disconnect(); }
+  }, { threshold: 0.18 });
+  io.observe(band);
+})();
 </script>
 </body>
 </html>

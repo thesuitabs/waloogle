@@ -154,3 +154,44 @@ if (!sparse.includes("## About this page")) throw new Error("sparse llms.txt mis
 const empty = generateLlms({ template:"custom" });
 if (!empty.startsWith("# Untitled")) throw new Error("empty llms.txt should fall back to Untitled");
 console.log(`llms.txt harness passed ${llmsChecked} templates + sparse fallback.`);
+
+// ── Add-on blocks + Waloogle badge (2026-07-03) ──────────────────────────────
+const hostileBlocks = {
+  stats:   { on:true, items:`Holders: ${hostile}\nplain value line\n: empty label` },
+  quote:   { on:true, text:hostile, who:hostile },
+  video:   { on:true, url:"https://www.youtube.com/watch?v=dQw4w9WgXcQ", caption:hostile },
+  roadmap: { on:true, items:`[x] ${hostile}\n[ ] planned thing\nno checkbox line` },
+  faq:     { on:true, items:`${hostile} — ${hostile}\nQ two - answer two\nline without separator` },
+  cta:     { on:true, label:hostile, url:hostile },
+};
+let blocksChecked = 0;
+for (const template of Object.keys(TEMPLATES)) {
+  const fields = { ...templateFields(template), blocks: hostileBlocks, style: styleWithDefaults(template, {}) };
+  const a = generatePage(fields);
+  const b = generatePage(fields);
+  if (a !== b) throw new Error(`${template}+blocks: not deterministic`);
+  assertPage(a, `${template}+blocks`);
+  for (const needle of ['class="blocks"', 'blk-stats', 'blk-quote', 'youtube-nocookie.com/embed/dQw4w9WgXcQ', 'blk-roadmap', 'blk-faq']) {
+    if (!a.includes(needle)) throw new Error(`${template}+blocks: missing ${needle}`);
+  }
+  // badge default = show
+  if (!a.includes('class="wg-badge"')) throw new Error(`${template}: default badge missing`);
+  // badge hide
+  const hidden = generatePage({ ...fields, style: styleWithDefaults(template, { badge:"hide" }) });
+  if (hidden.includes('class="wg-badge"')) throw new Error(`${template}: badge=hide still renders badge`);
+  // blocks off / absent must not render
+  const none = generatePage({ ...templateFields(template), style: styleWithDefaults(template, {}) });
+  if (none.includes('class="blocks"')) throw new Error(`${template}: blocks rendered with no block state`);
+  // non-YouTube video falls back to a link, never an iframe
+  const linkFall = generatePage({ ...fields, blocks:{ video:{ on:true, url:"https://example.com/watch?v=abc", caption:"" } } });
+  if (linkFall.includes("<iframe")) throw new Error(`${template}: non-YouTube URL produced an iframe`);
+  blocksChecked++;
+}
+// llms.txt mirrors blocks
+const llmsBlocks = generateLlms({ ...templateFields("profile"), blocks: hostileBlocks });
+for (const needle of ["## Call to action", "## Roadmap", "## FAQ"]) {
+  if (!llmsBlocks.includes(needle)) throw new Error(`llms.txt missing ${needle} for enabled blocks`);
+}
+const llmsNoBlocks = generateLlms(templateFields("profile"));
+if (llmsNoBlocks.includes("## Roadmap")) throw new Error("llms.txt shows Roadmap with blocks off");
+console.log(`Blocks + badge harness passed ${blocksChecked} templates.`);
